@@ -149,12 +149,18 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;p
 .pill{white-space:nowrap;flex:none;font-size:13.5px;font-weight:500;padding:3px 11px;border-radius:99px}
 .pill.s3{color:var(--ok);background:#e2f0e9} .pill.s2,.pill.lockpill{color:#3f5661;background:#dfe8ec} .pill.s1{color:#7a4f0e;background:#fbecd2} .pill.s0{color:var(--bad);background:#fae4e0} .pill.si{color:var(--mut);background:#e9eef0}
 .metric .exp{font-size:15px;color:var(--mut);margin-top:12px}
-.metric.pin{color:#fff;background:var(--slate);border-color:transparent}
-.metric.pin .sub,.metric.pin .row,.metric.pin .exp{color:rgba(255,255,255,.88)}
-.metric.pin .row .num{color:#fff}
-.metric.pin .bar{background:rgba(255,255,255,.22)} .metric.pin .bar .zone{background:#c6dbe4} .metric.pin .bar .mark{background:var(--lime)}
+/* Slate on screen; the printed report keeps the light version above to save ink. */
+@media screen{
+  .metric,.metric:hover{color:#fff;background:var(--slate);border-color:transparent}
+  .metric:hover{filter:brightness(1.1)}
+  .metric .sub{color:rgba(255,255,255,.95)}
+  .metric .row,.metric .exp{color:rgba(255,255,255,.88)}
+  .metric .row .num{color:#fff}
+  .metric .bar{background:rgba(255,255,255,.22)} .metric .bar .zone{background:#c6dbe4} .metric .bar .mark{background:var(--lime)}
+  .metric.pin{box-shadow:inset 0 0 0 2px var(--lime)}
+}
 .metric.locked .val,.metric.locked .sub{filter:blur(7px);user-select:none}
-.metric.locked .bar .zone{background:#cfdade}
+.metric.locked .bar .zone{background:rgba(255,255,255,.3)}
 
 .tips{display:grid;gap:12px}
 .tip{border-radius:14px;background:#eef3f5;padding:20px 24px}
@@ -903,7 +909,7 @@ function metricCard(m){
   return `<article class="metric${state.focus===m.id?' pin':''}" data-id="${m.id}" tabindex="0" role="button" aria-pressed="${state.focus===m.id}">
     <header><h4>${esc(m.name)}</h4><span class="val">${esc(m.fmt)}</span></header>
     <div class="sub">${esc(m.sub)}</div>${rangeBar(m)}
-    <div class="row"><span class="pill s${m.status}">${STATUS[m.status]}</span><span>ideal ${esc(m.idealText)}${m.info?'':` · <b class="num">${Math.round(m.score)}</b>/100`}</span></div>
+    <div class="row"><span class="pill s${m.status}">${STATUS[m.status]}</span><span>${m.info?'':'ideal '}${esc(m.idealText)}${m.info?'':` · <b class="num">${Math.round(m.score)}</b>/100`}</span></div>
     <p class="exp">${esc(m.explain)}</p></article>`;
 }
 function rawRows(g){
@@ -930,7 +936,7 @@ function lockedCard(m){
     <header><h4>${esc(m.name)}</h4><span class="val" aria-hidden="true">8.88</span></header>
     <div class="sub" aria-hidden="true">your value is hidden</div>
     <div class="bar"><i class="zone" style="left:36%;width:28%"></i></div>
-    <div class="row"><span class="pill lockpill">Pro</span><span>Tap to unlock · ideal ${esc(m.idealText)}</span></div>
+    <div class="row"><span class="pill lockpill">Pro</span><span>Tap to unlock · ${m.info?'':'ideal '}${esc(m.idealText)}</span></div>
     <p class="exp">${esc(m.explain)}</p></article>`;
 }
 function render(){
