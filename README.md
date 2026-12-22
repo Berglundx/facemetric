@@ -25,7 +25,7 @@ Ideal ranges come from classical facial canons, facial-aesthetics literature and
 
 The app has a built-in paywall that stays **off** until you add a checkout link, so everything is free by default.
 
-With the paywall on, free users get the rating, the overlay, 6 headline measurements, general tips and the share card. Pro unlocks all 19 measurements, personalised tips, raw measurements in millimetres, a PDF report and progress tracking across scans.
+With the paywall on, free users get the rating, the overlay, 6 headline measurements, their most relevant tip, a safety note and the share card. Pro unlocks all 19 measurements, every tip, raw measurements in millimetres, a PDF report and progress tracking across scans.
 
 Payments run through [Lemon Squeezy](https://www.lemonsqueezy.com), which handles checkout, tax and license keys. To switch it on:
 

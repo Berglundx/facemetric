@@ -325,7 +325,7 @@ table.hist tr.cur td{background:rgba(201,255,74,.06)}
     <h2 id="unlockTitle">Unlock your full analysis</h2>
     <ul class="feat">
       <li><b>All 19 measurements</b> drawn on your photo and explained</li>
-      <li><b>Personalised tips</b> for your weakest ratios</li>
+      <li><b>Every tip</b> for your ratios, hair, skin and habits</li>
       <li><b>23 raw measurements</b> in millimetres</li>
       <li><b>PDF report</b> to save or print</li>
       <li><b>Progress tracking</b> across your scans</li>
@@ -813,7 +813,7 @@ function buildTips(M, sum){
     {k:'Daily habits', t:'Sleep, water, salt, posture', b:'Puffiness around the eyes and jaw swings day to day with sleep, alcohol and sodium. Stand with ears over shoulders: forward-head posture shortens the neck and blurs the jawline.'},
     {k:'Teeth', t:'Smile maintenance', b:'Clean, even, reasonably white teeth lift the whole lower face. Regular hygiene, whitening if you want it, and aligners or braces for crowding all pay off.'},
     {k:'Photos', t:'Half of online looks is optics', b:'Shoot from 1.5 m or more and zoom in, lens at eye level, soft light from the front or a window. Close phone selfies enlarge the nose and shrink the ears and jaw, which changes several numbers on this page.'},
-    {k:'Avoid', t:'Skip the dangerous stuff', b:'"Bone smashing", DIY fillers, unprescribed hormones or peptides, and extreme fasting cause real injuries with no reliable benefit. "Mewing" will not reshape adult bone, though nasal breathing and relaxed tongue posture are harmless habits.'},
+    {k:'Avoid', safety:true, t:'Skip the dangerous stuff', b:'"Bone smashing", DIY fillers, unprescribed hormones or peptides, and extreme fasting cause real injuries with no reliable benefit. "Mewing" will not reshape adult bone, though nasal breathing and relaxed tongue posture are harmless habits.'},
   ];
   return { spec, gen };
 }
@@ -922,16 +922,20 @@ function render(){
   if (sum.warns.length) h += `<div class="warns">${sum.warns.map(w=>`<div class="warn">${w}</div>`).join('')}</div>`;
   h += `<div class="card two"><div class="list"><h3>Strongest ratios</h3><ul>${sum.best.map(li).join('')}</ul></div><div class="list"><h3>Furthest from ideal</h3><ul>${sum.worst.map(li).join('')}</ul></div></div>`;
   if (!pro) { const shown = M.filter(m=>canSee(m.id)).length;
-    h += `<div class="card cta"><div><h3>See all ${M.length} measurements</h3><p>You're seeing ${shown} of ${M.length}. Pro unlocks every ratio on your photo, tips written for your weakest ratios, ${RAW_N} measurements in millimetres, a PDF report and progress tracking.</p></div><button class="btn primary" data-unlock="cta">Unlock Pro · ${esc(PAY.price)}</button></div>`; }
+    h += `<div class="card cta"><div><h3>See all ${M.length} measurements</h3><p>You're seeing ${shown} of ${M.length}. Pro unlocks every ratio on your photo, all of your tips, ${RAW_N} measurements in millimetres, a PDF report and progress tracking.</p></div><button class="btn primary" data-unlock="cta">Unlock Pro · ${esc(PAY.price)}</button></div>`; }
   for (const k of Object.keys(GROUPS)){
     const gs = sum.groups.find(x=>x.k===k);
     h += `<div class="sec-h" style="--c:${GROUPS[k].color}"><i></i>${GROUPS[k].name}<b>${Math.round(gs.score)}</b></div><div class="metrics">${M.filter(m=>m.group===k).map(m=>canSee(m.id)?metricCard(m):lockedCard(m)).join('')}</div>`;
   }
   h += `<div class="sec-h" style="--c:var(--acc)"><i></i>Tips for you</div><div class="tips">`;
   if (!tips.spec.length) h += `<div class="tip"><span class="k">Proportions</span><h4>No ratio is far off</h4><p>Nothing scored low enough to need a targeted fix. The general levers below are where any remaining gains are.</p></div>`;
-  h += pro ? tips.spec.map(t=>`<div class="tip"><span class="k">${esc(t.k)} · from ${esc(t.from)}</span><h4>${esc(t.t)}</h4><p>${esc(t.b)}</p></div>`).join('')
-    : tips.spec.map(t=>`<div class="tip locked" data-unlock="tip" role="button" tabindex="0"><span class="k">${esc(t.k)} · Pro</span><h4>${esc(t.t)}</h4><p class="blurtxt" aria-hidden="true">This advice is written for this exact ratio on your face and explains what actually changes it and what does not. Unlock Pro to read it.</p></div>`).join('');
-  h += tips.gen.map(t=>`<div class="tip gen"><span class="k">${esc(t.k)}</span><h4>${esc(t.t)}</h4><p>${esc(t.b)}</p></div>`).join('') + `</div>`;
+  // Tips run from most to least relevant. Free shows the first one, plus the safety note; Pro shows them all.
+  const all = [...tips.spec, ...tips.gen];
+  h += all.map((t,i) => {
+    const kicker = esc(t.k) + (t.from ? ` · from ${esc(t.from)}` : '');
+    if (pro || i === 0 || t.safety) return `<div class="tip${t.from ? '' : ' gen'}"><span class="k">${kicker}</span><h4>${esc(t.t)}</h4><p>${esc(t.b)}</p></div>`;
+    return `<div class="tip locked${t.from ? '' : ' gen'}" data-unlock="tip" role="button" tabindex="0" aria-label="${esc(t.t)}, unlock with Pro"><span class="k">${esc(t.k)} · Pro</span><h4>${esc(t.t)}</h4><p class="blurtxt" aria-hidden="true">This tip explains what you can change, what you cannot, and where to start. Unlock Pro to read it in full with the others.</p></div>`;
+  }).join('') + `</div>`;
   h += `<div class="sec-h" style="--c:var(--acc)"><i></i>Progress</div><div id="progressSec"></div>`;
   if (!pro) h += `<div class="sec-h"><i></i>All raw measurements</div><div class="card lockcard"><h3>${RAW_N} raw measurements in millimetres</h3><p>Pupil distance, face width and height, eye, nose, mouth, lip and chin sizes, each in pixels, millimetres and percent of face width.</p><button class="btn sm primary" data-unlock="raw">Unlock with Pro</button></div>`;
   else h += `<div class="sec-h"><i></i>All raw measurements</div><div class="card tablewrap"><table><thead><tr><th>Distance</th><th>px</th><th>≈ mm</th><th>% face width</th></tr></thead><tbody>${rawRows(g)}</tbody></table>
