@@ -3,243 +3,275 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FaceMetric — facial proportion analyser</title>
+<title>FaceMetric · Scan your face</title>
+<meta name="theme-color" content="#2c3a41">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
+/* Same design language as the landing page (../index.html): keep the tokens in step. */
 :root{
-  --bg:#0a0c0f; --panel:#11141a; --panel2:#171b23; --line:#242a35; --text:#e9edf2; --mut:#939dad; --dim:#5f6878;
-  --acc:#c9ff4a; --eyes:#5fe3ff; --mid:#ffc24d; --low:#ff7fb5; --prop:#b7a0ff;
-  --bad:#ff6b5e; --ok:#58e08a; --warn:#ffc24d;
-  --mono:ui-monospace,"Cascadia Mono","SF Mono",Consolas,Menlo,monospace;
-  --sans:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --ink:#1c2a31; --mut:#586871; --mist:#78919c; --steel:#a9bec7; --line:#e4eaec; --track:#e1e9ec; --wash:#f6f9f9; --soft:#eaf0f2;
+  --lime:#c9ff4a; --bad:#a3392c; --ok:#2f6b4f;
+  --slate:linear-gradient(150deg,#5d7884,#34474f 58%,#263439);
+  --sans:"Inter Tight","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,Menlo,monospace;
 }
-*{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.5}
-body{min-height:100vh;background:
-  radial-gradient(900px 500px at 12% -10%,rgba(201,255,74,.06),transparent 60%),
-  radial-gradient(700px 500px at 100% 0%,rgba(95,227,255,.05),transparent 60%),var(--bg)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:#fff;color:var(--ink);font:400 16px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;cursor:pointer}
 h1,h2,h3,h4,p{margin:0}
-.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+h1,h2{font-weight:400;letter-spacing:-.025em;line-height:1.08;text-wrap:balance}
+h3,h4{font-weight:500;letter-spacing:-.01em;line-height:1.3}
+:focus-visible{outline:2px solid var(--mist);outline-offset:3px}
 
-.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 24px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;background:rgba(10,12,15,.86);backdrop-filter:blur(10px)}
-.brand{color:inherit;text-decoration:none;display:flex;align-items:baseline;gap:10px;font-weight:800;letter-spacing:.14em;font-size:14px}
-.brand i{display:inline-block;width:10px;height:10px;border-radius:50%;border:2px solid var(--acc);box-shadow:0 0 0 3px rgba(201,255,74,.15);transform:translateY(1px)}
-.brand span{font-weight:500;letter-spacing:.02em;color:var(--mut);font-size:13px}
-.top-right{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:flex-end}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--panel)}
-.seg button{white-space:nowrap;border:0;background:none;padding:5px 13px;border-radius:999px;font-size:13px;color:var(--mut)}
-.seg button.on{background:var(--text);color:#0a0c0f;font-weight:600}
-.status{font-size:12px;color:var(--mut);font-family:var(--mono);display:inline-flex;align-items:center;gap:7px}
-.status::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--warn)}
-.status.ready::before{background:var(--ok)}
-.status.err::before{background:var(--bad)}
+/* floating nav */
+.top{position:sticky;top:14px;z-index:20;margin:14px 14px 0;min-height:68px;padding:10px 14px 10px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;border-radius:34px;color:#fff;background:rgba(44,58,65,.86);backdrop-filter:blur(16px)}
+.brand{display:inline-flex;align-items:center;gap:11px;color:inherit;text-decoration:none;font-weight:600;font-size:18px;letter-spacing:-.01em}
+.brand svg{width:26px;height:26px;flex:none}
+.top-right{display:flex;align-items:center;gap:14px}
+.seg{display:inline-flex;border-radius:99px;padding:4px;background:var(--soft)}
+.seg button{white-space:nowrap;border:0;background:none;min-height:40px;padding:0 18px;border-radius:99px;font-size:15px;color:var(--mut)}
+.seg button.on{background:var(--ink);color:#fff;font-weight:500}
+.top .seg{background:rgba(255,255,255,.14)}
+.top .seg button{color:rgba(255,255,255,.86)}
+.top .seg button.on{background:#fff;color:var(--ink)}
+.status{order:-1;font-size:14px;color:rgba(255,255,255,.8);display:inline-flex;align-items:center;gap:8px}
+.status::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:#f2cf94}
+.status.ready::before{background:var(--lime)}
+.status.err::before{background:#f4a89c}
+.pro-btn{border:0;background:#fff;color:var(--ink);min-height:48px;padding:0 22px;border-radius:99px;font-weight:500;font-size:16px;white-space:nowrap}
+.pro-btn:hover{background:#e6eef1}
+.pro-badge{font-size:14px;font-weight:500;color:var(--ink);background:#fff;padding:5px 13px;border-radius:99px}
 
-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;padding:24px;max-width:1500px;margin:0 auto;align-items:start}
-@media (max-width:1000px){main{grid-template-columns:1fr;padding:16px}}
-#stageCol{position:sticky;top:76px}
-@media (max-width:1000px){#stageCol{position:static}}
-@media (max-width:640px){.brand span,#modelStatus.ready{display:none}.top{padding:12px 16px}}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;padding:22px 28px 56px;max-width:1500px;margin:0 auto;align-items:start}
+#stageCol{position:sticky;top:98px}
 
-.drop{border:1.5px dashed #343c4a;border-radius:18px;padding:44px 28px;text-align:center;background:var(--panel);transition:border-color .15s,background .15s}
-.drop.over{border-color:var(--acc);background:#141a12}
-.drop h1{font-size:30px;line-height:1.15;letter-spacing:-.02em;font-weight:750;max-width:16ch;margin:0 auto 10px}
-.drop p.lead{color:var(--mut);max-width:44ch;margin:0 auto 22px}
-.btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-.btn{border:1px solid var(--line);background:var(--panel2);padding:10px 18px;border-radius:10px;font-weight:600;font-size:14px}
-.btn:hover{border-color:#3b4454}
-.btn.primary{background:var(--acc);border-color:var(--acc);color:#0b0e06}
-.btn.primary:hover{filter:brightness(1.07)}
+/* buttons */
+.btns,.stage-actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:0;border-radius:99px;min-height:52px;padding:0 26px;font-weight:500;font-size:17px;background:var(--soft);transition:background .2s,transform .2s}
+.btn:hover{background:#dbe5e9}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--ink);color:#fff}
+.btn.primary:hover{background:#0f1a1f}
 .btn:disabled{opacity:.5;cursor:not-allowed}
-.btn.sm{padding:7px 12px;font-size:13px}
-.guide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px;text-align:left;margin:26px auto 0;max-width:460px;font-size:13px;color:var(--mut);padding:0;list-style:none}
-.guide li{padding-left:18px;position:relative}
-.guide li::before{content:"";position:absolute;left:0;top:.55em;width:8px;height:2px;background:var(--acc)}
-.privacy{margin-top:22px;font-size:12px;color:var(--dim)}
-.err{margin-top:16px;color:var(--bad);font-size:13.5px}
+.btn.sm{min-height:44px;padding:0 18px;font-size:15px}
+.btn.big{width:100%}
+.drop .btn,#camWrap .btn,#stageWrap .btn{background:rgba(255,255,255,.18);color:#fff}
+.drop .btn:hover,#camWrap .btn:hover,#stageWrap .btn:hover{background:rgba(255,255,255,.28)}
+.drop .btn.primary,#camWrap .btn.primary,#stageWrap .btn.primary,.cta .btn.primary{background:#fff;color:var(--ink)}
+.drop .btn.primary:hover,#camWrap .btn.primary:hover,#stageWrap .btn.primary:hover,.cta .btn.primary:hover{background:#e6eef1}
 
-#stage{position:relative;width:min(100%,calc((100vh - 200px) * var(--ar,0.8)));margin:0 auto;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#000}
+/* upload: the landing hero, as a card */
+.drop{position:relative;isolation:isolate;overflow:hidden;border-radius:24px;padding:372px 36px 32px;color:#fff;background:radial-gradient(60% 50% at 0 0,rgba(137,172,188,.8),transparent),radial-gradient(50% 50% at 100% 4%,rgba(137,172,188,.62),transparent),linear-gradient(#2a3034,#252a2e 50%,#12181b)}
+.drop::before{content:"";position:absolute;z-index:-2;top:0;left:50%;height:560px;aspect-ratio:4/5;transform:translateX(-50%);background:url(../assets/portrait-f.jpg) center/cover;mask:linear-gradient(90deg,transparent,#000 26%,#000 74%,transparent),linear-gradient(transparent,#000 10%);mask-composite:intersect}
+.drop::after{content:"";position:absolute;z-index:-1;inset:210px 0 0;background:linear-gradient(transparent,rgba(14,19,22,.84) 190px,#0f1518 370px)}
+.drop.over{outline:2px dashed var(--lime);outline-offset:-12px}
+.drop h1{font-size:clamp(38px,4.2vw,58px);line-height:1.03}
+.drop h1 span{display:block;color:rgba(255,255,255,.66)}
+.drop .lead{max-width:31em;margin:16px 0 24px;font-size:18px;color:rgba(255,255,255,.86)}
+.guide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;margin:30px 0 0;padding:0;list-style:none;font-size:15.5px;color:rgba(255,255,255,.84)}
+.guide li{padding:9px 0;border-top:1px solid rgba(255,255,255,.18)}
+.privacy{margin-top:18px;font-size:14px;color:rgba(255,255,255,.7)}
+.err{margin-top:16px;color:#ffc9c0}
+
+/* photo stage */
+#stageWrap,#camWrap{border-radius:24px;padding:16px;color:#fff;background:var(--slate)}
+#stage{position:relative;width:min(100%,calc(max(360px,100vh - 350px) * var(--ar,.8)));margin:0 auto;border-radius:14px;overflow:hidden;background:#151f21}
 #stage canvas{display:block;width:100%;height:auto}
 #stage #overlay{position:absolute;inset:0;height:100%}
-.scanline{position:absolute;left:0;right:0;height:26%;top:-30%;pointer-events:none;opacity:0;
-  background:linear-gradient(to bottom,transparent,rgba(201,255,74,.18) 80%,rgba(201,255,74,.9) 99%,transparent)}
+.scanline{position:absolute;left:0;right:0;height:26%;top:-30%;pointer-events:none;opacity:0;background:linear-gradient(transparent,rgba(255,255,255,.14) 97%,var(--lime) 98.5%,transparent)}
 #stage.scanning .scanline{animation:scan 1.15s cubic-bezier(.45,0,.4,1) 1}
 @keyframes scan{0%{top:-30%;opacity:1}100%{top:104%;opacity:1}}
-@media (prefers-reduced-motion:reduce){#stage.scanning .scanline{animation:none}}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px auto 0;justify-content:center}
-.chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 12px;font-size:12.5px;color:var(--mut);display:inline-flex;align-items:center;gap:7px}
-.chip i{width:8px;height:8px;border-radius:50%;background:var(--c,var(--mut))}
-.chip.on{color:var(--text);border-color:var(--c,var(--text));background:var(--panel2)}
-.stage-actions{display:flex;gap:8px;justify-content:center;margin-top:12px}
-.hint{font-size:12px;color:var(--dim);text-align:center;margin-top:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;justify-content:center}
+.chip{border:0;border-radius:99px;min-height:36px;padding:0 15px;font-size:14.5px;color:#fff;background:rgba(255,255,255,.14)}
+.chip:hover{background:rgba(255,255,255,.24)}
+.chip.on{background:#fff;color:var(--ink);font-weight:500}
+.stage-actions{justify-content:center;margin-top:12px}
+.hint{font-size:14px;color:rgba(255,255,255,.8);text-align:center;margin-top:12px}
+#video{display:block;width:100%;max-height:calc(100vh - 240px);border-radius:14px;background:#151f21;transform:scaleX(-1)}
 
-#camWrap{text-align:center}
-#video{width:100%;max-height:calc(100vh - 220px);border-radius:14px;border:1px solid var(--line);background:#000;transform:scaleX(-1)}
+/* before the first scan */
+.placeholder h2{font-size:clamp(30px,3vw,42px);padding:22px 4px 26px}
+.placeholder h2 span{color:var(--mist)}
+.placeholder dl{margin:0;border:1px solid var(--line);border-radius:16px;background:var(--wash);overflow:hidden}
+.placeholder dl div{display:grid;grid-template-columns:60px 1fr;gap:2px 18px;padding:15px 22px 15px 15px}
+.placeholder dl div+div{border-top:1px solid var(--line)}
+.placeholder dl i{grid-row:span 2;width:60px;height:60px;border-radius:10px;filter:saturate(.35);display:grid;place-items:center;color:#fff;font-style:normal;font-size:19px}
+.placeholder dt{font-size:20px;letter-spacing:-.01em}
+.placeholder dd{margin:0;color:var(--mut);font-size:15.5px}
 
-#results{min-width:0}
-.placeholder{border:1px solid var(--line);border-radius:18px;padding:26px;background:var(--panel)}
-.placeholder h2{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);font-weight:600;margin-bottom:14px}
-.placeholder dl{margin:0;display:grid;gap:12px}
-.placeholder dt{font-weight:650}
-.placeholder dd{margin:2px 0 0;color:var(--mut);font-size:13.5px}
-
-.card{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:20px;margin-bottom:16px}
-.sec-h{display:flex;align-items:center;gap:10px;margin:26px 0 12px;font-size:12.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--mut);font-weight:650}
-.sec-h i{width:9px;height:9px;border-radius:50%;background:var(--c,var(--mut))}
-.sec-h b{margin-left:auto;font-family:var(--mono);letter-spacing:0;color:var(--text);font-weight:600}
-
-.summary{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center}
-@media (max-width:520px){.summary{grid-template-columns:1fr;justify-items:center;text-align:center}}
+/* results */
+.card{border:1px solid var(--line);border-radius:16px;background:#fff;padding:26px;margin-bottom:14px}
+.sec-h{display:flex;align-items:baseline;gap:12px;margin:48px 2px 16px;font-size:30px;line-height:1.15;letter-spacing:-.025em}
+.sec-h b{margin-left:auto;font-weight:400;color:var(--mist)}
+.summary{display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:center}
 .ring{position:relative;width:148px;height:148px}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
-.ring circle{fill:none;stroke-width:9}
-.ring .bg{stroke:#222834}
-.ring .fg{stroke:var(--acc);stroke-linecap:round;transition:stroke-dashoffset 1s cubic-bezier(.2,.7,.2,1)}
+.ring circle{fill:none;stroke-width:7}
+.ring .bg{stroke:var(--track)}
+.ring .fg{stroke:var(--ink);stroke-linecap:round;transition:stroke-dashoffset 1s cubic-bezier(.2,.7,.2,1)}
 .ring .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.ring .big{font-family:var(--mono);font-size:44px;font-weight:700;letter-spacing:-.04em;line-height:1}
-.ring .of{font-size:12px;color:var(--mut);margin-top:4px;font-family:var(--mono)}
-.tier{font-size:24px;font-weight:750;letter-spacing:-.015em;line-height:1.2}
-.harm{color:var(--mut);font-size:13.5px;margin-top:4px}
-.harm b{color:var(--text);font-family:var(--mono)}
-.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-@media (max-width:520px){.tags{justify-content:center}}
-.tag{font-size:12px;border:1px solid var(--line);border-radius:6px;padding:3px 8px;color:var(--mut);background:var(--panel2)}
-.tag b{color:var(--text);font-weight:600}
-.gbars{display:grid;gap:9px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
-.gbar{display:grid;grid-template-columns:150px 1fr 34px;gap:12px;align-items:center;font-size:13px}
-.gbar span:first-child{color:var(--mut)}
-.gbar .tr{height:6px;border-radius:3px;background:#222834;overflow:hidden}
-.gbar .tr i{display:block;height:100%;border-radius:3px;background:var(--c)}
-.gbar b{font-family:var(--mono);font-weight:600;text-align:right}
-
-.warns{display:grid;gap:8px;margin-bottom:16px}
-.warn{border:1px solid rgba(255,194,77,.35);background:rgba(255,194,77,.07);color:#ffe0a0;border-radius:12px;padding:10px 14px;font-size:13.5px}
-.warn b{color:#fff0cc}
-
-.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-@media (max-width:620px){.two{grid-template-columns:1fr}}
-.list h3{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);font-weight:650;margin-bottom:10px}
-.list ul{margin:0;padding:0;list-style:none;display:grid;gap:7px}
-.list li{display:flex;justify-content:space-between;gap:10px;font-size:14px}
-.list li b{font-family:var(--mono);font-weight:600}
+.ring .big{font-size:50px;letter-spacing:-.045em;line-height:1}
+.ring .of{font-size:14px;color:var(--mut);margin-top:3px}
+.tier{font-size:34px;letter-spacing:-.025em;line-height:1.12}
+.harm{color:var(--mut);margin-top:5px}
+.harm b,.tag b{color:var(--ink);font-weight:500}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.tag{font-size:14.5px;border-radius:99px;padding:5px 13px;color:var(--mut);background:var(--soft)}
+.gbars{margin-top:24px}
+.gbar{display:grid;grid-template-columns:200px 1fr 34px;gap:16px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+.gbar:last-child{padding-bottom:0}
+.gbar .tr{height:6px;border-radius:4px;background:var(--track);overflow:hidden}
+.gbar .tr i{display:block;height:100%;border-radius:4px;background:var(--mist)}
+.gbar b,.list li b{font:500 14.5px var(--mono);text-align:right}
+.warns{display:grid;gap:8px;margin-bottom:14px}
+.warn{background:#fbf1df;color:#6b470f;border-radius:14px;padding:13px 18px;font-size:15.5px}
+.warn b{font-weight:500;color:#4d3208}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+.list h3{font-size:18px;margin-bottom:10px}
+.list ul{margin:0;padding:0;list-style:none}
+.list li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.list li:last-child{padding-bottom:0}
 
 .metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-@media (max-width:620px){.metrics{grid-template-columns:1fr}}
-.metric{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:14px 15px 13px;cursor:pointer;transition:border-color .12s,background .12s;text-align:left;position:relative}
-.metric:hover{border-color:#3a4353}
-.metric.pin{border-color:var(--c);background:var(--panel2);box-shadow:inset 3px 0 0 var(--c)}
+.metric{border:1px solid var(--line);border-radius:14px;background:var(--wash);padding:18px 20px;cursor:pointer;transition:background .15s}
+.metric:hover{background:#eef3f4}
 .metric header{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.metric h4{font-size:14.5px;font-weight:650}
-.metric .val{font-family:var(--mono);font-size:19px;font-weight:700;color:var(--c);white-space:nowrap}
-.metric .sub{font-size:12px;color:var(--mut);font-family:var(--mono);margin-top:2px;min-height:18px}
-.bar{position:relative;height:8px;border-radius:4px;background:#222834;margin:11px 0 8px}
-.bar .zone{position:absolute;top:0;bottom:0;border-radius:4px;background:rgba(88,224,138,.35)}
-.bar .mark{position:absolute;top:-4px;width:3px;height:16px;border-radius:2px;background:var(--text);transform:translateX(-1.5px);box-shadow:0 0 0 2px var(--panel)}
-.metric .row{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mut);gap:8px;flex-wrap:wrap}
-.pill{white-space:nowrap;flex:none;font-size:11px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;padding:2px 8px;border-radius:999px;border:1px solid currentColor}
-.pill.s3{color:var(--ok)} .pill.s2{color:#b8e06a} .pill.s1{color:var(--warn)} .pill.s0{color:var(--bad)} .pill.si{color:var(--dim)}
-.metric .exp{font-size:12.5px;color:var(--mut);margin-top:10px;line-height:1.5}
-
-.tips{display:grid;gap:10px}
-.tip{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:14px 16px}
-.tip .k{font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:650;color:var(--acc)}
-.tip.gen .k{color:var(--mut)}
-.tip h4{font-size:15px;font-weight:650;margin:3px 0 5px}
-.tip p{font-size:13.5px;color:#b9c1cd}
-
-table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{text-align:right;padding:7px 8px;border-bottom:1px solid var(--line)}
-th:first-child,td:first-child{text-align:left}
-th{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);font-weight:650}
-td:not(:first-child){font-family:var(--mono);font-variant-numeric:tabular-nums}
-.tablewrap{overflow-x:auto}
-.foot{font-size:12.5px;color:var(--dim);margin:22px 0 40px;line-height:1.6}
-.foot b{color:var(--mut)}
-/* pro, paywall, share */
-.pro-btn{border:1px solid var(--acc);background:rgba(201,255,74,.1);color:var(--acc);padding:6px 14px;border-radius:999px;font-weight:650;font-size:13px;white-space:nowrap}
-.pro-btn:hover{background:rgba(201,255,74,.18)}
-.pro-badge{font-family:var(--mono);font-size:11.5px;font-weight:700;letter-spacing:.12em;color:#0b0e06;background:var(--acc);padding:4px 9px;border-radius:6px}
-.metric.locked{cursor:pointer}
+.metric h4{font-size:17px}
+.metric .val{font-size:29px;line-height:1.15;letter-spacing:-.03em;white-space:nowrap}
+.metric .sub{font-size:14px;color:var(--mut);margin-top:3px;min-height:21px}
+.bar{position:relative;height:6px;border-radius:4px;background:var(--track);margin:16px 0 14px}
+.bar .zone{position:absolute;top:0;bottom:0;border-radius:4px;background:var(--steel)}
+.bar .mark{position:absolute;top:-6px;width:2px;height:18px;margin-left:-1px;background:var(--ink)}
+.metric .row{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--mut);gap:6px;flex-wrap:wrap}
+.metric .row .num{font-weight:500;color:var(--ink)}
+.pill{white-space:nowrap;flex:none;font-size:13.5px;font-weight:500;padding:3px 11px;border-radius:99px}
+.pill.s3{color:var(--ok);background:#e2f0e9} .pill.s2,.pill.lockpill{color:#3f5661;background:#dfe8ec} .pill.s1{color:#7a4f0e;background:#fbecd2} .pill.s0{color:var(--bad);background:#fae4e0} .pill.si{color:var(--mut);background:#e9eef0}
+.metric .exp{font-size:15px;color:var(--mut);margin-top:12px}
+.metric.pin{color:#fff;background:var(--slate);border-color:transparent}
+.metric.pin .sub,.metric.pin .row,.metric.pin .exp{color:rgba(255,255,255,.88)}
+.metric.pin .row .num{color:#fff}
+.metric.pin .bar{background:rgba(255,255,255,.22)} .metric.pin .bar .zone{background:#c6dbe4} .metric.pin .bar .mark{background:var(--lime)}
 .metric.locked .val,.metric.locked .sub{filter:blur(7px);user-select:none}
-.metric.locked .bar .zone{background:rgba(147,157,173,.25)}
-.pill.lockpill{color:var(--acc)}
-.cta{display:flex;gap:18px;align-items:center;justify-content:space-between;border-color:rgba(201,255,74,.4);background:linear-gradient(135deg,rgba(201,255,74,.11),rgba(95,227,255,.04) 70%)}
-.cta h3{font-size:17px;font-weight:700;margin-bottom:4px}
-.cta p{font-size:13.5px;color:#b9c1cd;max-width:52ch}
-.cta .btn{white-space:nowrap;flex:none}
-@media (max-width:620px){.cta{flex-direction:column;align-items:stretch;text-align:left}}
+.metric.locked .bar .zone{background:#cfdade}
+
+.tips{display:grid;gap:12px}
+.tip{border-radius:14px;background:#eef3f5;padding:20px 24px}
+.tip.gen{background:var(--wash);border:1px solid var(--line)}
+.tip .k{font-size:14.5px;color:var(--mut)}
+.tip h4{font-size:20px;margin:2px 0 7px}
+.tip p{color:#44555e;max-width:68ch}
 .tip.locked{cursor:pointer}
 .tip .blurtxt{filter:blur(5px);user-select:none}
-.lockcard{text-align:left}
-.lockcard h3{font-size:16px;font-weight:700;margin-bottom:4px}
-.lockcard p{font-size:13.5px;color:var(--mut);margin-bottom:12px;max-width:60ch}
-.small{font-size:12.5px;color:var(--mut)}
-.dim{color:var(--dim)}
+
+.cta{display:flex;gap:24px;align-items:center;justify-content:space-between;border:0;color:#fff;background:var(--slate)}
+.cta h3{font-size:22px;font-weight:400;margin-bottom:6px}
+.cta p{color:rgba(255,255,255,.88);max-width:50ch}
+.cta .btn{white-space:nowrap;flex:none}
+.lockcard{background:var(--wash)}
+.lockcard h3{font-size:20px;margin-bottom:6px}
+.lockcard p{color:var(--mut);margin-bottom:18px;max-width:60ch}
+
+table{width:100%;border-collapse:collapse;font-size:15.5px}
+th,td{text-align:right;padding:10px 8px;border-top:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+th{border:0;font-size:14.5px;font-weight:400;color:var(--mut)}
+td:not(:first-child){font:400 14px var(--mono)}
+.tablewrap{overflow-x:auto}
+.tablewrap .exp{font-size:14.5px;color:var(--mut);margin-top:16px}
+.foot{font-size:14.5px;color:var(--mut);margin:28px 2px 0;line-height:1.6}
+.foot b{font-weight:500;color:var(--ink)}
+.small{font-size:14.5px;color:var(--mut)}
 .center{text-align:center}
-.linkbtn{background:none;border:0;padding:0;color:var(--acc);text-decoration:underline;text-underline-offset:3px;font-size:inherit}
-.delta{font-size:13.5px;color:#b9c1cd;margin-bottom:12px}
-.delta b.up{color:var(--ok)} .delta b.down{color:var(--bad)}
-table.hist td{vertical-align:middle}
-table.hist tr.cur td{background:rgba(201,255,74,.06)}
-.hrow{display:flex;align-items:center;gap:10px;font-family:var(--sans)}
-.hrow img{width:38px;height:38px;border-radius:8px;object-fit:cover;border:1px solid var(--line)}
-.hrow small{color:var(--dim)}
+.linkbtn{background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;font-size:inherit;color:var(--ink)}
+.delta{color:var(--mut);margin-bottom:14px}
+.delta b{font-weight:500} .delta b.up{color:var(--ok)} .delta b.down{color:var(--bad)}
+table.hist tr.cur td{background:#eef3f5}
+.hrow{display:flex;align-items:center;gap:12px;padding-left:8px}
+.hrow img{width:42px;height:42px;border-radius:9px;object-fit:cover}
+.hrow small{color:var(--mut)}
 .hrow>span{white-space:nowrap}
-.modal{position:fixed;inset:0;z-index:50;background:rgba(4,5,7,.72);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto}
-.sheet{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px;width:100%;max-width:460px;max-height:calc(100vh - 40px);overflow-y:auto;box-shadow:0 30px 80px rgba(0,0,0,.5)}
-.sheet h2{font-size:22px;font-weight:750;letter-spacing:-.01em;margin:2px 0 14px}
-.sheet .x{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);font-size:20px;line-height:1;color:var(--mut)}
-.eyebrow{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--acc)}
-.feat{list-style:none;padding:0;margin:0 0 20px;display:grid;gap:9px}
-.feat li{padding-left:24px;position:relative;font-size:14px;color:#b9c1cd}
-.feat li::before{content:"";position:absolute;left:2px;top:.35em;width:11px;height:6px;border-left:2px solid var(--acc);border-bottom:2px solid var(--acc);transform:rotate(-45deg)}
-.feat b{color:var(--text);font-weight:650}
-.btn.big{width:100%;padding:13px 18px;font-size:15.5px}
-.keybox{margin:20px 0 14px;padding-top:16px;border-top:1px solid var(--line)}
-.keybox label{display:block;font-size:13px;color:var(--mut);margin-bottom:8px}
+
+/* dialogs */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(28,42,49,.5);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto}
+.sheet{position:relative;background:#fff;border-radius:22px;padding:32px;width:100%;max-width:490px;max-height:calc(100vh - 40px);overflow-y:auto}
+.sheet h2{font-size:32px;padding-right:44px;margin:0 0 18px}
+.sheet h2 span{color:var(--mist)}
+.sheet .x{position:absolute;top:18px;right:18px;width:44px;height:44px;border-radius:50%;border:0;background:var(--soft);font-size:22px;line-height:1}
+.feat{list-style:none;padding:0;margin:0 0 24px}
+.feat li{padding:10px 0;border-top:1px solid var(--line);color:var(--mut)}
+.feat b{color:var(--ink);font-weight:500}
+.keybox{margin:24px 0 14px;padding-top:20px;border-top:1px solid var(--line)}
+.keybox label{display:block;margin-bottom:8px}
 .keyrow{display:flex;gap:8px}
-.keyrow input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--text);font-family:var(--mono);font-size:13px}
-.keyrow input:focus{outline:2px solid rgba(201,255,74,.5);outline-offset:1px}
+.keyrow input{flex:1;border:1px solid #c9d5da;border-radius:99px;padding:0 18px;color:var(--ink);background:#fff;font:400 16px var(--mono)}
+.keyrow input:focus{outline:2px solid var(--mist);outline-offset:1px}
 #keyMsg{margin-top:8px;min-height:1.4em}
 #keyMsg.ok{color:var(--ok)} #keyMsg.bad{color:var(--bad)}
-.share-sheet{max-width:820px}
-.share-grid{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:22px;align-items:start}
-@media (max-width:700px){.share-grid{grid-template-columns:1fr}}
-.share-prev{background:#050607;border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;justify-content:center}
-.share-prev img{display:block;max-width:100%;max-height:62vh;border-radius:8px}
-.share-opts{display:grid;gap:10px}
+.share-sheet{max-width:840px}
+.share-grid{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:26px;align-items:start}
+.share-prev{background:linear-gradient(#a3b9c3,#dbe5e9);border-radius:14px;padding:18px;display:flex;justify-content:center}
+.share-prev img{display:block;max-width:100%;max-height:60vh;border-radius:8px}
+.share-opts{display:grid;gap:12px}
 .share-opts .seg{justify-self:start}
-.toggle{display:flex;align-items:center;gap:9px;font-size:14px;cursor:pointer}
-.toggle input{width:17px;height:17px;accent-color:var(--acc)}
+.toggle{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+.toggle input{width:20px;height:20px;accent-color:var(--ink)}
 #printHead{display:none}
+
+@media(max-width:1000px){main{grid-template-columns:minmax(0,1fr);padding:16px 14px 48px}#stageCol{position:static}}
+@media(max-width:700px){
+  .status.ready{display:none}
+  .status:not(.err){font-size:0;gap:0}
+  .top{flex-wrap:wrap;padding-left:18px;gap:8px}
+  .top:has(.status.err) .top-right{flex-wrap:wrap}
+  .share-grid{grid-template-columns:1fr}
+}
+@media(max-width:620px){
+  .seg .w{display:none}
+  .top .seg button{padding:0 14px}
+  .top:has(#proBtn:not([hidden])) .brand b{display:none}
+  .pro-btn{padding:0 16px}
+  .drop{padding:270px 20px 24px}.drop::before{height:420px}.drop::after{inset:130px 0 0}
+  .drop .lead{font-size:17px}.drop .btn{flex:1;padding:0 12px}.guide{gap:0 16px;font-size:14.5px}
+  #stageWrap,#camWrap{padding:10px 10px 16px}
+  .metrics,.two{grid-template-columns:1fr}
+  .two{gap:24px}
+  .card{padding:20px}
+  .gbar{grid-template-columns:140px 1fr 30px;gap:10px;font-size:15px}
+  .cta{flex-direction:column;align-items:stretch}
+  .placeholder dl div{grid-template-columns:52px 1fr;gap:2px 14px;padding:14px}.placeholder dl i{width:52px;height:52px}
+  .sheet{padding:26px 20px}
+}
+@media(max-width:520px){.summary{grid-template-columns:1fr;justify-items:center;text-align:center}.tags{justify-content:center}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}#stage.scanning .scanline{animation:none}}
 @media print{
-  :root{--bg:#fff;--panel:#fff;--panel2:#f4f5f7;--line:#d5d9e0;--text:#101318;--mut:#454d5a;--dim:#69717e;--acc:#4a7300}
-  html,body{background:#fff!important}
-  *{-webkit-print-color-adjust:exact;print-color-adjust:exact;box-shadow:none!important}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{font-size:13px}
   .top,.chips,.stage-actions,.hint,.modal,.cta,.no-print,#drop,#camWrap{display:none!important}
   main{display:block;padding:0;max-width:none}
   #stageCol{position:static;margin-bottom:18px}
-  #stage{width:62%!important;border-color:#bbb}
-  #printHead{display:block;font-size:13px;color:#454d5a;margin-bottom:12px}
-  #printHead b{color:#101318;font-size:16px}
-  .ring .bg,.gbar .tr,.bar{stroke:#e3e6ea;background:#e3e6ea}
-  .metric .val{color:#101318}
+  #stageWrap{background:none;padding:0}
+  #stage{width:62%!important}
+  #printHead{display:block;color:var(--mut);margin-bottom:14px}
+  #printHead b{color:var(--ink);font-size:18px;font-weight:600}
   .metric,.card,.tip,.warn{break-inside:avoid}
-  .metric.pin{box-shadow:none}
-  .warn{color:#6b4a00;background:#fff7e0}
-  .warn b{color:#4a3300}
-  .tip p{color:#2a2f37}
+  .card.tablewrap{break-inside:auto} tr{break-inside:avoid}
+  .sec-h{break-after:avoid;margin-top:26px;font-size:22px}
+  .metric{padding:13px 15px}.metric .val{font-size:22px}
+  .metric h4{font-size:14px}.metric .exp,.metric .sub,.metric .row,.foot,.tip p{font-size:12px}
 }
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="../" title="FaceMetric home"><i></i>FACEMETRIC <span>facial proportion analyser</span></a>
+  <a class="brand" href="../" title="FaceMetric home" aria-label="FaceMetric home"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 1.5H1.5V8M18 1.5h6.5V8M8 24.5H1.5V18M18 24.5h6.5V18"/><path d="M6.5 14.5 13 11l6.5 1.2"/><circle cx="13" cy="11" r="1.8" fill="currentColor" stroke="none"/></svg><b style="font-weight:600">FaceMetric</b></a>
   <div class="top-right">
     <div class="seg" id="sexSeg" role="group" aria-label="Reference ideals">
-      <button data-sex="m" class="on">Male ideals</button><button data-sex="f">Female ideals</button>
+      <button data-sex="m" class="on">Male<span class="w"> ideals</span></button><button data-sex="f">Female<span class="w"> ideals</span></button>
     </div>
-    <button class="pro-btn" id="proBtn" hidden>Unlock Pro</button><span class="pro-badge" id="proBadge" hidden title="Pro is active on this device">PRO</span>
+    <button class="pro-btn" id="proBtn" hidden>Unlock Pro</button><span class="pro-badge" id="proBadge" hidden title="Pro is active on this device">Pro</span>
     <span id="modelStatus" class="status">loading face model</span>
   </div>
 </header>
@@ -248,8 +280,8 @@ table.hist tr.cur td{background:rgba(201,255,74,.06)}
   <div id="printHead"><b>FaceMetric report</b> · <span id="printDate"></span> · <span class="siteUrl"></span></div>
   <section id="stageCol">
     <div id="drop" class="drop">
-      <h1>Scan a face. Get every ratio.</h1>
-      <p class="lead">478 landmarks, 20 measurements, each drawn on your photo, explained and scored against the commonly cited ideal range.</p>
+      <h1>Add a photo.<span>See the geometry.</span></h1>
+      <p class="lead">478 landmarks and 19 measurements, each drawn on your photo, explained and compared with its reference range.</p>
       <div class="btns">
         <button class="btn primary" id="pickBtn">Upload photo</button>
         <button class="btn" id="camBtn">Use camera</button>
@@ -260,7 +292,7 @@ table.hist tr.cur td{background:rgba(201,255,74,.06)}
         <li>Even light, no hard shadows</li><li>Hair off forehead and jaw</li>
         <li>Camera at eye level</li><li>Stand 1.5 m back and zoom in</li>
       </ul>
-      <p class="privacy">Drop, paste or pick an image. The photo is analysed in this browser tab and is never uploaded.</p>
+      <p class="privacy">Drop, paste or pick an image. The photo is analysed in this browser tab and is never uploaded. The portrait above is AI-generated.</p>
       <p class="err" id="err" hidden></p>
     </div>
 
@@ -287,13 +319,13 @@ table.hist tr.cur td{background:rgba(201,255,74,.06)}
 
   <section id="results">
     <div class="placeholder">
-      <h2>What gets measured</h2>
+      <h2>What gets <span>measured</span></h2>
       <dl>
-        <div><dt>Eyes</dt><dd>Canthal tilt, eye shape (width to height), eye spacing, intercanthal balance, brow position and brow tilt.</dd></div>
-        <div><dt>Midface and nose</dt><dd>Midface ratio, facial width-to-height (FWHR), nose width against eye spacing and mouth, nasal index.</dd></div>
-        <div><dt>Lower face and jaw</dt><dd>Jaw-to-cheekbone width, jaw frontal angle, chin-to-philtrum ratio, lower-third split, lip ratio.</dd></div>
-        <div><dt>Proportions and symmetry</dt><dd>Facial thirds, facial index, face shape, left–right symmetry, plus every raw distance in pixels and estimated millimetres.</dd></div>
-        <div><dt>Rating and tips</dt><dd>A harmony score out of 100, a rating out of 10, your strongest and weakest ratios, and practical advice aimed at the ones that scored lowest.</dd></div>
+        <div><i style="background:url(../assets/eye.jpg) 46% 52%/170%"></i><dt>Eyes</dt><dd>Canthal tilt, eye shape, eye separation and gap, brow height and brow tilt.</dd></div>
+        <div><i style="background:url(../assets/portrait-f.jpg) 50% 45%/420%"></i><dt>Midface and nose</dt><dd>Midface ratio, width-to-height (FWHR), nose against eye gap and mouth, nasal index.</dd></div>
+        <div><i style="background:url(../assets/portrait-m.jpg) 50% 58%/330%"></i><dt>Lower face and jaw</dt><dd>Jaw against cheekbones, jaw angle, chin to philtrum, lower-third split, lip ratio.</dd></div>
+        <div><i style="background:url(../assets/portrait-f.jpg) 50% 30%/165%"></i><dt>Proportions and symmetry</dt><dd>Facial thirds, facial index, face shape, left-right symmetry and raw distances.</dd></div>
+        <div><i style="background:linear-gradient(150deg,#7d97a3,#34474f)">/10</i><dt>Rating and tips</dt><dd>A harmony score, a rating out of 10, your strongest and weakest ratios, and what you can change.</dd></div>
       </dl>
     </div>
   </section>
@@ -302,7 +334,7 @@ table.hist tr.cur td{background:rgba(201,255,74,.06)}
 <div class="modal" id="shareModal" hidden>
   <div class="sheet share-sheet" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
     <button class="x" data-close aria-label="Close">×</button>
-    <h2 id="shareTitle">Share your result</h2>
+    <h2 id="shareTitle">Share <span>your result</span></h2>
     <div class="share-grid">
       <div class="share-prev"><img id="shareImg" alt="Your FaceMetric result card"></div>
       <div class="share-opts">
@@ -321,8 +353,7 @@ table.hist tr.cur td{background:rgba(201,255,74,.06)}
 <div class="modal" id="unlockModal" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="unlockTitle">
     <button class="x" data-close aria-label="Close">×</button>
-    <span class="eyebrow">FaceMetric Pro</span>
-    <h2 id="unlockTitle">Unlock your full analysis</h2>
+    <h2 id="unlockTitle">Unlock your <span>full analysis</span></h2>
     <ul class="feat">
       <li><b>All 19 measurements</b> drawn on your photo and explained</li>
       <li><b>Every tip</b> for your ratios, hair, skin and habits</li>
@@ -337,7 +368,7 @@ table.hist tr.cur td{background:rgba(201,255,74,.06)}
       <div class="keyrow"><input id="keyIn" autocomplete="off" spellcheck="false" placeholder="XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX"><button class="btn" id="keyBtn">Activate</button></div>
       <p class="small" id="keyMsg" role="status"></p>
     </div>
-    <p class="small dim">Your photo stays on your device. Only the license key is checked with Lemon Squeezy.</p>
+    <p class="small">Your photo stays on your device. Only the license key is checked with Lemon Squeezy.</p>
   </div>
 </div>
 
@@ -359,10 +390,10 @@ const IRIS_MM = 11.7; // human iris diameter is remarkably constant, used to est
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const GROUPS = {
-  eyes:{name:'Eyes', color:'#5fe3ff'},
-  mid:{name:'Midface & nose', color:'#ffc24d'},
-  low:{name:'Lower face & jaw', color:'#ff7fb5'},
-  prop:{name:'Proportions & symmetry', color:'#b7a0ff'},
+  eyes:{name:'Eyes', color:'#c9ff4a'},
+  mid:{name:'Midface & nose', color:'#ffffff'},
+  low:{name:'Lower face & jaw', color:'#c9ff4a'},
+  prop:{name:'Proportions & symmetry', color:'#ffffff'},
 };
 const OVERVIEW = ['canthalTilt','thirds','jawAngle','midface'];
 const state = { sex:'m', layer:'overview', focus:null, hover:null, g:null, metrics:null, extra:null };
@@ -709,8 +740,8 @@ function buildMetrics(g, sex){
     sub:`${Math.round(g.up/tot*100)} : ${Math.round(g.midT/tot*100)} : ${Math.round(g.lowT/tot*100)} % · hairline ${g.hairFound?'detected':'assumed'}`, ideal:s([.96,1.12],[.92,1.07]), tol:.09, weight:1, idealText:s('0.96 – 1.12','0.92 – 1.07'),
     explain:'The face splits into three bands: hairline to brow, brow to nose base, nose base to chin. Balanced faces have near-equal bands. The hairline is found by looking for where forehead skin ends in the photo, which fails with fringes, shaved heads or harsh light, so the upper band is shown but only the lower-to-middle ratio is scored.',
     draw(p){ const x1=fwL-pad, x2=fwR+pad, zt=g.Q[10].z;
-      p.line({x:x1,y:g.yHair,z:zt},{x:x2,y:g.yHair,z:zt},{w:1.8,dash:!g.hairFound});
-      for (const [y,z] of [[g.yBrow,g.Q[9].z],[g.ySn,g.Q[2].z],[g.yMenton,g.Q[152].z]]) p.line({x:x1,y,z},{x:x2,y,z},{w:1.8});
+      p.line({x:x1,y:g.yHair,z:zt},{x:x2,y:g.yHair,z:zt},{w:1.2,alpha:.8,dash:!g.hairFound});
+      for (const [y,z] of [[g.yBrow,g.Q[9].z],[g.ySn,g.Q[2].z],[g.yMenton,g.Q[152].z]]) p.line({x:x1,y,z},{x:x2,y,z},{w:1.2,alpha:.8});
       const lab=(y1,y2,t,v)=>p.label({x:x2,y:(y1+y2)/2,z:g.Q[2].z}, `${t} ${Math.round(v/tot*100)}%`, {ax:'r',dx:-4});
       lab(g.yHair,g.yBrow,'upper',g.up); lab(g.yBrow,g.ySn,'middle',g.midT); lab(g.ySn,g.yMenton,'lower',g.lowT); } });
 
@@ -820,7 +851,7 @@ function buildTips(M, sum){
 
 /* ---------- overlay ---------- */
 function makePen(ctx, k, toImg, color, labels=true){
-  const font = `600 ${11.5*k}px ui-monospace,"Cascadia Mono",Consolas,Menlo,monospace`;
+  const font = `500 ${12*k}px "JetBrains Mono",ui-monospace,Consolas,Menlo,monospace`;
   return {
     line(a,b,{dash=false,w=1.5,alpha=1}={}){ const A=toImg(a),B=toImg(b); ctx.save(); ctx.globalAlpha=alpha; ctx.strokeStyle=color; ctx.lineWidth=w*k; ctx.lineCap='round';
       ctx.setLineDash(dash?[5*k,5*k]:[]); ctx.beginPath(); ctx.moveTo(A.x,A.y); ctx.lineTo(B.x,B.y); ctx.stroke(); ctx.restore(); },
@@ -831,20 +862,20 @@ function makePen(ctx, k, toImg, color, labels=true){
     label(a,text,{ax='c',dx=0,dy=0}={}){ if (!labels) return; const A=toImg(a); ctx.save(); ctx.font=font; const w=ctx.measureText(text).width, h=17*k, px=6*k;
       let x=A.x+dx*k, y=A.y+dy*k; if (ax==='c') x-=w/2+px; else if (ax==='r') x-=w+px*2;
       x=clamp(x,2*k,ctx.canvas.width-w-px*2-2*k); y=clamp(y-h/2,2*k,ctx.canvas.height-h-2*k);
-      ctx.fillStyle='rgba(8,10,13,.86)'; ctx.strokeStyle=color; ctx.lineWidth=1*k; ctx.beginPath(); ctx.roundRect(x,y,w+px*2,h,4*k); ctx.fill(); ctx.globalAlpha=.55; ctx.stroke(); ctx.globalAlpha=1;
+      ctx.fillStyle='rgba(34,43,48,.88)'; ctx.strokeStyle=color; ctx.lineWidth=1*k; ctx.beginPath(); ctx.roundRect(x,y,w+px*2,h,4*k); ctx.fill(); ctx.globalAlpha=.55; ctx.stroke(); ctx.globalAlpha=1;
       ctx.fillStyle=color; ctx.textBaseline='middle'; ctx.fillText(text,x+px,y+h/2+.5*k); ctx.restore(); },
   };
 }
 function drawMesh(ctx, k, g, alpha){
-  ctx.save(); ctx.globalAlpha=alpha; ctx.strokeStyle='#c9ff4a'; ctx.lineWidth=.6*k; ctx.beginPath();
+  ctx.save(); ctx.globalAlpha=alpha; ctx.strokeStyle='#fff'; ctx.lineWidth=.6*k; ctx.beginPath();
   if (TESS) for (const c of TESS){ const a=g.P[c.start], b=g.P[c.end]; ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); }
-  ctx.stroke(); ctx.globalAlpha=Math.min(1,alpha*2.2); ctx.fillStyle='#c9ff4a';
+  ctx.stroke(); ctx.globalAlpha=Math.min(1,alpha*2.2); ctx.fillStyle='#fff';
   for (const p of g.P){ ctx.beginPath(); ctx.arc(p.x,p.y,.9*k,0,7); ctx.fill(); }
   ctx.restore();
 }
 function paintOverlay(ctx, k, g, {focus=null, layer='overview', meshAlpha=.13, dim=true}={}){
   if (!focus && layer === 'off') return;
-  if (dim) { ctx.fillStyle = 'rgba(6,8,10,.3)'; ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height); }
+  if (dim) { ctx.fillStyle = 'rgba(14,19,22,.22)'; ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height); }
   if (!focus && layer === 'mesh') { drawMesh(ctx,k,g,.5); return; }
   const list = focus ? state.metrics.filter(m=>m.id===focus && canSee(m.id))
     : layer === 'overview' ? state.metrics.filter(m=>OVERVIEW.includes(m.id))
@@ -869,10 +900,10 @@ function rangeBar(m){
 }
 const STATUS = {3:'Ideal',2:'Near ideal',1:'Off ideal',0:'Far from ideal',i:'Reference'};
 function metricCard(m){
-  return `<article class="metric${state.focus===m.id?' pin':''}" data-id="${m.id}" style="--c:${GROUPS[m.group].color}" tabindex="0" role="button" aria-pressed="${state.focus===m.id}">
+  return `<article class="metric${state.focus===m.id?' pin':''}" data-id="${m.id}" tabindex="0" role="button" aria-pressed="${state.focus===m.id}">
     <header><h4>${esc(m.name)}</h4><span class="val">${esc(m.fmt)}</span></header>
     <div class="sub">${esc(m.sub)}</div>${rangeBar(m)}
-    <div class="row"><span class="pill s${m.status}">${STATUS[m.status]}</span><span>ideal ${esc(m.idealText)}${m.info?'':` · <b class="num" style="color:var(--text)">${Math.round(m.score)}</b>/100`}</span></div>
+    <div class="row"><span class="pill s${m.status}">${STATUS[m.status]}</span><span>ideal ${esc(m.idealText)}${m.info?'':` · <b class="num">${Math.round(m.score)}</b>/100`}</span></div>
     <p class="exp">${esc(m.explain)}</p></article>`;
 }
 function rawRows(g){
@@ -895,7 +926,7 @@ function describe(g, M){
   };
 }
 function lockedCard(m){
-  return `<article class="metric locked" data-unlock="metric" style="--c:${GROUPS[m.group].color}" tabindex="0" role="button" aria-label="${esc(m.name)}, unlock with Pro">
+  return `<article class="metric locked" data-unlock="metric" tabindex="0" role="button" aria-label="${esc(m.name)}, unlock with Pro">
     <header><h4>${esc(m.name)}</h4><span class="val" aria-hidden="true">8.88</span></header>
     <div class="sub" aria-hidden="true">your value is hidden</div>
     <div class="bar"><i class="zone" style="left:36%;width:28%"></i></div>
@@ -918,16 +949,16 @@ function render(){
         <div class="harm">Harmony score <b>${Math.round(sum.H)}</b>/100 across ${M.filter(m=>m.weight>0).length} scored ratios</div>
         <div class="tags"><span class="tag">Face shape <b>${sum.shape}</b></span><span class="tag">Canthal tilt <b>${tiltWord}</b></span><span class="tag">Eyes <b>${eyeWord}</b></span><span class="tag">Midface <b>${mfWord}</b></span></div></div>
     </div>
-    <div class="gbars">${sum.groups.map(x=>`<div class="gbar" style="--c:${GROUPS[x.k].color}"><span>${GROUPS[x.k].name}</span><div class="tr"><i style="width:${x.score}%"></i></div><b>${Math.round(x.score)}</b></div>`).join('')}</div></div>`;
+    <div class="gbars">${sum.groups.map(x=>`<div class="gbar"><span>${GROUPS[x.k].name}</span><div class="tr"><i style="width:${x.score}%"></i></div><b>${Math.round(x.score)}</b></div>`).join('')}</div></div>`;
   if (sum.warns.length) h += `<div class="warns">${sum.warns.map(w=>`<div class="warn">${w}</div>`).join('')}</div>`;
   h += `<div class="card two"><div class="list"><h3>Strongest ratios</h3><ul>${sum.best.map(li).join('')}</ul></div><div class="list"><h3>Furthest from ideal</h3><ul>${sum.worst.map(li).join('')}</ul></div></div>`;
   if (!pro) { const shown = M.filter(m=>canSee(m.id)).length;
     h += `<div class="card cta"><div><h3>See all ${M.length} measurements</h3><p>You're seeing ${shown} of ${M.length}. Pro unlocks every ratio on your photo, all of your tips, ${RAW_N} measurements in millimetres, a PDF report and progress tracking.</p></div><button class="btn primary" data-unlock="cta">Unlock Pro · ${esc(PAY.price)}</button></div>`; }
   for (const k of Object.keys(GROUPS)){
     const gs = sum.groups.find(x=>x.k===k);
-    h += `<div class="sec-h" style="--c:${GROUPS[k].color}"><i></i>${GROUPS[k].name}<b>${Math.round(gs.score)}</b></div><div class="metrics">${M.filter(m=>m.group===k).map(m=>canSee(m.id)?metricCard(m):lockedCard(m)).join('')}</div>`;
+    h += `<div class="sec-h">${GROUPS[k].name}<b>${Math.round(gs.score)}</b></div><div class="metrics">${M.filter(m=>m.group===k).map(m=>canSee(m.id)?metricCard(m):lockedCard(m)).join('')}</div>`;
   }
-  h += `<div class="sec-h" style="--c:var(--acc)"><i></i>Tips for you</div><div class="tips">`;
+  h += `<div class="sec-h">Tips for you</div><div class="tips">`;
   if (!tips.spec.length) h += `<div class="tip"><span class="k">Proportions</span><h4>No ratio is far off</h4><p>Nothing scored low enough to need a targeted fix. The general levers below are where any remaining gains are.</p></div>`;
   // Tips run from most to least relevant. Free shows the first one, plus the safety note; Pro shows them all.
   const all = [...tips.spec, ...tips.gen];
@@ -936,10 +967,10 @@ function render(){
     if (pro || i === 0 || t.safety) return `<div class="tip${t.from ? '' : ' gen'}"><span class="k">${kicker}</span><h4>${esc(t.t)}</h4><p>${esc(t.b)}</p></div>`;
     return `<div class="tip locked${t.from ? '' : ' gen'}" data-unlock="tip" role="button" tabindex="0" aria-label="${esc(t.t)}, unlock with Pro"><span class="k">${esc(t.k)} · Pro</span><h4>${esc(t.t)}</h4><p class="blurtxt" aria-hidden="true">This tip explains what you can change, what you cannot, and where to start. Unlock Pro to read it in full with the others.</p></div>`;
   }).join('') + `</div>`;
-  h += `<div class="sec-h" style="--c:var(--acc)"><i></i>Progress</div><div id="progressSec"></div>`;
-  if (!pro) h += `<div class="sec-h"><i></i>All raw measurements</div><div class="card lockcard"><h3>${RAW_N} raw measurements in millimetres</h3><p>Pupil distance, face width and height, eye, nose, mouth, lip and chin sizes, each in pixels, millimetres and percent of face width.</p><button class="btn sm primary" data-unlock="raw">Unlock with Pro</button></div>`;
-  else h += `<div class="sec-h"><i></i>All raw measurements</div><div class="card tablewrap"><table><thead><tr><th>Distance</th><th>px</th><th>≈ mm</th><th>% face width</th></tr></thead><tbody>${rawRows(g)}</tbody></table>
-    <p class="exp" style="font-size:12.5px;color:var(--mut);margin-top:12px">Millimetres are estimated by assuming an iris diameter of ${IRIS_MM} mm, which is nearly constant in adults. Expect about ±10%. Head pose: yaw ${g.pose?sdeg(g.pose.yaw):'n/a'}, pitch ${g.pose?sdeg(g.pose.pitch):'n/a'}, roll ${sdeg(g.roll)}.</p></div>`;
+  h += `<div class="sec-h">Progress</div><div id="progressSec"></div>`;
+  if (!pro) h += `<div class="sec-h">All raw measurements</div><div class="card lockcard"><h3>${RAW_N} raw measurements in millimetres</h3><p>Pupil distance, face width and height, eye, nose, mouth, lip and chin sizes, each in pixels, millimetres and percent of face width.</p><button class="btn sm primary" data-unlock="raw">Unlock with Pro</button></div>`;
+  else h += `<div class="sec-h">All raw measurements</div><div class="card tablewrap"><table><thead><tr><th>Distance</th><th>px</th><th>≈ mm</th><th>% face width</th></tr></thead><tbody>${rawRows(g)}</tbody></table>
+    <p class="exp">Millimetres are estimated by assuming an iris diameter of ${IRIS_MM} mm, which is nearly constant in adults. Expect about ±10%. Head pose: yaw ${g.pose?sdeg(g.pose.yaw):'n/a'}, pitch ${g.pose?sdeg(g.pose.pitch):'n/a'}, roll ${sdeg(g.roll)}.</p></div>`;
   h += `<p class="foot"><b>How the rating works.</b> Each ratio scores 100 inside its ideal range and falls off smoothly outside it. The harmony score is the weighted average, and the rating out of 10 is a curve over that. Ideal ranges come from classical facial canons, facial-aesthetics literature and looksmaxxing community conventions; they are averages of preferences, not laws, and differ across ethnic backgrounds. This measures the geometry of one photo. It cannot see skin, hair, expression, style or how you come across in person, which together matter more than any single ratio here.</p>`;
   if (PAYWALL && pro) h += `<p class="foot no-print">Pro is active on this device. <button class="linkbtn" id="rmPro">Remove the license from this device</button></p>`;
   $('#results').innerHTML = h;
@@ -948,8 +979,8 @@ function render(){
   drawOverlay();
 }
 function renderChips(){
-  const items = [['overview','Overview','#c9ff4a'], ...Object.entries(GROUPS).map(([k,v])=>[k,v.name,v.color]), ['mesh','Mesh','#c9ff4a'], ['off','Off','#5f6878']];
-  $('#layerChips').innerHTML = items.map(([k,n,c])=>`<button class="chip${state.layer===k&&!state.focus?' on':''}" data-layer="${k}" style="--c:${c}"><i></i>${n}</button>`).join('');
+  const items = [['overview','Overview'], ...Object.entries(GROUPS).map(([k,v])=>[k,v.name]), ['mesh','Mesh'], ['off','Off']];
+  $('#layerChips').innerHTML = items.map(([k,n])=>`<button class="chip${state.layer===k&&!state.focus?' on':''}" data-layer="${k}">${esc(n)}</button>`).join('');
 }
 
 /* ---------- input ---------- */
@@ -1209,9 +1240,9 @@ const SITE = (location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\]
   ? 'berglundx.github.io/facemetric'
   : (location.host + location.pathname).replace(/\/(index\.html)?$/, '').replace(/\/app$/, '');
 const share = { fmt:'story', photo:true, blob:null, url:null };
-const C_SANS = '"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif';
-const C_MONO = 'ui-monospace,"Cascadia Mono",Consolas,Menlo,monospace';
-const STATUS_COL = { 3:'#58e08a', 2:'#b8e06a', 1:'#ffc24d', 0:'#ff6b5e', i:'#939dad' };
+const C_SANS = '"Inter Tight","Helvetica Neue",Helvetica,Arial,sans-serif';
+const C_MONO = '"JetBrains Mono",ui-monospace,Consolas,Menlo,monospace';
+const STATUS_COL = { 3:'#c4ead6', 2:'#c6dbe4', 1:'#f2cf94', 0:'#f7b5aa', i:'#b9c6cc' };
 
 function fitFont(x, text, maxW, weight, size, fam, min=20){
   let s = size; do { x.font = `${weight} ${s}px ${fam}`; if (x.measureText(text).width <= maxW) break; s -= 2; } while (s > min);
@@ -1223,52 +1254,52 @@ function drawCard(fmt, withPhoto){
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const x = c.getContext('2d'); x.textBaseline = 'middle';
   // background
-  x.fillStyle = '#0a0c0f'; x.fillRect(0, 0, W, H);
-  let gr = x.createRadialGradient(W*.12, 0, 0, W*.12, 0, W*.95); gr.addColorStop(0, 'rgba(201,255,74,.14)'); gr.addColorStop(1, 'rgba(201,255,74,0)'); x.fillStyle = gr; x.fillRect(0, 0, W, H);
-  gr = x.createRadialGradient(W, H*.62, 0, W, H*.62, W*.85); gr.addColorStop(0, 'rgba(95,227,255,.09)'); gr.addColorStop(1, 'rgba(95,227,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, W, H);
+  let gr = x.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#2f3a40'); gr.addColorStop(.6, '#252d31'); gr.addColorStop(1, '#151b1e'); x.fillStyle = gr; x.fillRect(0, 0, W, H);
+  for (const [gx, gy, gr2, a] of [[0, 0, W*.95, .62], [W, H*.1, W*.8, .5], [W, H, W*.8, .22]]) {
+    gr = x.createRadialGradient(gx, gy, 0, gx, gy, gr2); gr.addColorStop(0, `rgba(137,172,188,${a})`); gr.addColorStop(1, 'rgba(137,172,188,0)'); x.fillStyle = gr; x.fillRect(0, 0, W, H);
+  }
   // header
   const hy = story ? 100 : 78;
-  x.strokeStyle = '#c9ff4a'; x.lineWidth = 5; x.beginPath(); x.arc(P+13, hy, 11, 0, 7); x.stroke();
-  x.fillStyle = '#e9edf2'; x.font = `800 34px ${C_SANS}`; if ('letterSpacing' in x) x.letterSpacing = '5px';
-  x.fillText('FACEMETRIC', P+44, hy+1); if ('letterSpacing' in x) x.letterSpacing = '0px';
-  x.fillStyle = '#939dad'; x.font = `500 28px ${C_SANS}`; x.textAlign = 'right'; x.fillText('facial proportion scan', W-P, hy+1); x.textAlign = 'left';
+  x.save(); x.translate(P, hy - 21); x.scale(1.62, 1.62); x.strokeStyle = x.fillStyle = '#fff'; x.lineWidth = 1.8;
+  x.stroke(new Path2D('M8 1.5H1.5V8M18 1.5h6.5V8M8 24.5H1.5V18M18 24.5h6.5V18M6.5 14.5 13 11l6.5 1.2')); x.beginPath(); x.arc(13, 11, 1.8, 0, 7); x.fill(); x.restore();
+  x.fillStyle = '#fff'; x.font = `600 38px ${C_SANS}`; x.fillText('FaceMetric', P+60, hy+2);
+  x.fillStyle = 'rgba(255,255,255,.84)'; x.font = `400 29px ${C_SANS}`; x.textAlign = 'right'; x.fillText('Facial proportion scan', W-P, hy+2); x.textAlign = 'left';
   // face panel: photo (or mesh only) with the overview measurements, cropped around the face
   const bx = P, by = story ? 160 : 128, bw = W-2*P, bh = story ? 900 : 560;
   const ph = $('#photo'), src = document.createElement('canvas'); src.width = ph.width; src.height = ph.height;
   const sx = src.getContext('2d');
-  if (withPhoto) sx.drawImage(ph, 0, 0); else { sx.fillStyle = '#0d1015'; sx.fillRect(0, 0, src.width, src.height); }
+  if (withPhoto) sx.drawImage(ph, 0, 0); else { sx.fillStyle = '#1d2629'; sx.fillRect(0, 0, src.width, src.height); }
   const fb = faceBox(g);
   let ch = fb.h/0.66, cw = ch*bw/bh; if (cw < fb.w/0.8) { cw = fb.w/0.8; ch = cw*bh/bw; }
   const ccx = (fb.x0+fb.x1)/2, ccy = (fb.y0+fb.y1)/2 - fb.h*0.04, sc = bw/cw;
   paintOverlay(sx, 1.5/sc, g, { layer:'overview', meshAlpha: withPhoto ? .13 : .34, dim: withPhoto });
   x.save(); x.beginPath(); x.roundRect(bx, by, bw, bh, 36); x.clip();
-  x.fillStyle = withPhoto ? '#000' : '#0d1015'; x.fillRect(bx, by, bw, bh);
+  x.fillStyle = '#1d2629'; x.fillRect(bx, by, bw, bh);
   x.drawImage(src, ccx-cw/2, ccy-ch/2, cw, ch, bx, by, bw, bh);
   x.restore();
-  x.strokeStyle = '#2a313d'; x.lineWidth = 2; x.beginPath(); x.roundRect(bx, by, bw, bh, 36); x.stroke();
   // score ring
   const r = story ? 122 : 102, rcx = P + r + 12, rcy = by + bh + (story ? 48 : 34) + r + 12;
-  x.lineCap = 'round'; x.lineWidth = story ? 20 : 17;
-  x.strokeStyle = '#222834'; x.beginPath(); x.arc(rcx, rcy, r, 0, 7); x.stroke();
-  x.strokeStyle = '#c9ff4a'; x.beginPath(); x.arc(rcx, rcy, r, -Math.PI/2, -Math.PI/2 + 2*Math.PI*clamp(s.rating/10, .01, 1)); x.stroke();
-  x.textAlign = 'center'; x.fillStyle = '#e9edf2'; x.font = `700 ${story ? 92 : 78}px ${C_MONO}`; x.fillText(s.rating.toFixed(1), rcx, rcy - (story ? 10 : 8));
-  x.fillStyle = '#939dad'; x.font = `500 ${story ? 25 : 21}px ${C_MONO}`; x.fillText('out of 10', rcx, rcy + (story ? 50 : 42)); x.textAlign = 'left';
+  x.lineCap = 'round'; x.lineWidth = story ? 14 : 12;
+  x.strokeStyle = 'rgba(255,255,255,.18)'; x.beginPath(); x.arc(rcx, rcy, r, 0, 7); x.stroke();
+  x.strokeStyle = '#fff'; x.beginPath(); x.arc(rcx, rcy, r, -Math.PI/2, -Math.PI/2 + 2*Math.PI*clamp(s.rating/10, .01, 1)); x.stroke();
+  x.textAlign = 'center'; x.fillStyle = '#fff'; x.font = `400 ${story ? 104 : 88}px ${C_SANS}`; x.fillText(s.rating.toFixed(1), rcx, rcy - (story ? 10 : 8));
+  x.fillStyle = 'rgba(255,255,255,.78)'; x.font = `400 ${story ? 27 : 23}px ${C_SANS}`; x.fillText('out of 10', rcx, rcy + (story ? 50 : 42)); x.textAlign = 'left';
   // tier, harmony and tags
   const tx = rcx + r + 52, tw = W - P - tx;
-  x.fillStyle = '#e9edf2'; fitFont(x, s.tier, tw, 750, story ? 52 : 46, C_SANS); x.fillText(s.tier, tx, rcy - r*.62);
-  x.fillStyle = '#939dad'; x.font = `500 ${story ? 30 : 26}px ${C_SANS}`; x.fillText(`Harmony ${Math.round(s.H)}/100`, tx, rcy - r*.62 + (story ? 56 : 48));
+  x.fillStyle = '#fff'; fitFont(x, s.tier, tw, 400, story ? 60 : 52, C_SANS); x.fillText(s.tier, tx, rcy - r*.62);
+  x.fillStyle = 'rgba(255,255,255,.78)'; x.font = `500 ${story ? 30 : 26}px ${C_SANS}`; x.fillText(`Harmony ${Math.round(s.H)}/100`, tx, rcy - r*.62 + (story ? 56 : 48));
   const { tiltWord, eyeWord, mfWord } = describe(g, M);
   const tags = [['Face', s.shape], ['Tilt', tiltWord], ['Eyes', eyeWord], ['Midface', mfWord]];
   const th = story ? 50 : 44, tfs = story ? 25 : 22, gap = 12;
-  let cxp = tx, cyp = rcy + (story ? 4 : 2);
+  let cxp = tx, cyp = rcy + (story ? 14 : 10);
   for (const [k2, v] of tags) {
-    x.font = `500 ${tfs}px ${C_SANS}`; const kw = x.measureText(k2 + ' ').width;
-    x.font = `700 ${tfs}px ${C_SANS}`; const vw = x.measureText(v).width;
+    x.font = `400 ${tfs}px ${C_SANS}`; const kw = x.measureText(k2 + ' ').width;
+    x.font = `500 ${tfs}px ${C_SANS}`; const vw = x.measureText(v).width;
     const w = kw + vw + 36;
     if (cxp + w > W - P) { cxp = tx; cyp += th + gap; }
-    x.fillStyle = '#171b23'; x.strokeStyle = '#2a313d'; x.lineWidth = 2; x.beginPath(); x.roundRect(cxp, cyp, w, th, 10); x.fill(); x.stroke();
-    x.font = `500 ${tfs}px ${C_SANS}`; x.fillStyle = '#939dad'; x.fillText(k2 + ' ', cxp + 18, cyp + th/2 + 1);
-    x.font = `700 ${tfs}px ${C_SANS}`; x.fillStyle = '#e9edf2'; x.fillText(v, cxp + 18 + kw, cyp + th/2 + 1);
+    x.fillStyle = 'rgba(255,255,255,.13)'; x.beginPath(); x.roundRect(cxp, cyp, w, th, th/2); x.fill();
+    x.font = `400 ${tfs}px ${C_SANS}`; x.fillStyle = 'rgba(255,255,255,.78)'; x.fillText(k2 + ' ', cxp + 18, cyp + th/2 + 1);
+    x.font = `500 ${tfs}px ${C_SANS}`; x.fillStyle = '#fff'; x.fillText(v, cxp + 18 + kw, cyp + th/2 + 1);
     cxp += w + gap;
   }
   // key stats
@@ -1277,23 +1308,25 @@ function drawCard(fmt, withPhoto){
   const sy0 = rcy + r + (story ? 56 : 42);
   stats.forEach(({ m, label }, i) => {
     const col = i % cols, row = Math.floor(i / cols), x0 = P + col*(sw+sg), y0 = sy0 + row*(sh+sg);
-    x.fillStyle = '#11141a'; x.strokeStyle = '#242a35'; x.lineWidth = 2; x.beginPath(); x.roundRect(x0, y0, sw, sh, 20); x.fill(); x.stroke();
-    x.fillStyle = '#939dad'; x.font = `600 ${story ? 26 : 22}px ${C_SANS}`; x.fillText(label, x0 + 24, y0 + (story ? 38 : 34));
-    x.fillStyle = GROUPS[m.group].color; x.font = `700 ${story ? 52 : 42}px ${C_MONO}`; x.fillText(m.fmt, x0 + 24, y0 + (story ? 94 : 86));
-    x.fillStyle = STATUS_COL[m.status]; x.font = `700 ${story ? 21 : 18}px ${C_SANS}`;
-    const st = STATUS[m.status].toUpperCase();
+    x.fillStyle = 'rgba(255,255,255,.1)'; x.beginPath(); x.roundRect(x0, y0, sw, sh, 20); x.fill();
+    x.fillStyle = 'rgba(255,255,255,.78)'; x.font = `400 ${story ? 28 : 24}px ${C_SANS}`; x.fillText(label, x0 + 24, y0 + (story ? 38 : 34));
+    x.fillStyle = '#fff'; x.font = `400 ${story ? 58 : 48}px ${C_SANS}`; x.fillText(m.fmt, x0 + 24, y0 + (story ? 94 : 86));
+    x.fillStyle = STATUS_COL[m.status]; x.font = `500 ${story ? 25 : 21}px ${C_SANS}`;
+    const st = STATUS[m.status];
     if (story) { x.textAlign = 'right'; x.fillText(st, x0 + sw - 24, y0 + 38); x.textAlign = 'left'; }
     else x.fillText(st, x0 + 24, y0 + 128);
   });
   // footer
   const fy = H - (story ? 72 : 52);
-  x.fillStyle = '#e9edf2'; x.font = `700 ${story ? 34 : 30}px ${C_SANS}`; x.fillText("What's your score?", P, fy);
-  x.fillStyle = '#c9ff4a'; x.textAlign = 'right'; fitFont(x, SITE, W - 2*P - 380, 600, story ? 30 : 27, C_MONO, 16); x.fillText(SITE, W - P, fy); x.textAlign = 'left';
+  x.fillStyle = '#fff'; x.font = `500 ${story ? 36 : 32}px ${C_SANS}`; x.fillText("What's your score?", P, fy);
+  x.fillStyle = 'rgba(255,255,255,.84)'; x.textAlign = 'right'; fitFont(x, SITE, W - 2*P - 380, 400, story ? 31 : 28, C_SANS, 16); x.fillText(SITE, W - P, fy); x.textAlign = 'left';
   return c;
 }
 async function updateSharePreview(){
   const msg = $('#shareMsg'); msg.textContent = 'Preparing image…';
   $('#shareDl').disabled = true;
+  // Canvas text does not wait for web fonts, so load them first. Offline, the fallback fonts are used.
+  try { await Promise.all(['400 20px "Inter Tight"','500 20px "Inter Tight"','600 20px "Inter Tight"','500 20px "JetBrains Mono"'].map(f => document.fonts.load(f))); } catch {}
   const c = drawCard(share.fmt, share.photo);
   share.blob = await new Promise(r => c.toBlob(r, 'image/png'));
   if (share.url) URL.revokeObjectURL(share.url);
