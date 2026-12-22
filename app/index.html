@@ -64,7 +64,13 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;p
 
 /* upload: the landing hero, as a card */
 .drop{position:relative;isolation:isolate;overflow:hidden;border-radius:24px;padding:372px 36px 32px;color:#fff;background:radial-gradient(60% 50% at 0 0,rgba(137,172,188,.8),transparent),radial-gradient(50% 50% at 100% 4%,rgba(137,172,188,.62),transparent),linear-gradient(#2a3034,#252a2e 50%,#12181b)}
-.drop::before{content:"";position:absolute;z-index:-2;top:0;left:50%;height:560px;aspect-ratio:4/5;transform:translateX(-50%);background:url(../assets/portrait-f.jpg) center/cover;mask:linear-gradient(90deg,transparent,#000 26%,#000 74%,transparent),linear-gradient(transparent,#000 10%);mask-composite:intersect}
+.pf{--h:560px;position:absolute;z-index:-2;top:0;left:50%;height:var(--h);aspect-ratio:4/5;transform:translateX(-50%);opacity:0;transition:opacity .9s}
+.pf.on{opacity:1}
+.pf[data-face=f]{height:calc(var(--h)*1.06);top:calc(var(--h)*-.098)}
+.pf img,.pf canvas{position:absolute;inset:0;width:100%;height:100%}
+.pf img{mask:linear-gradient(90deg,transparent,#000 26%,#000 74%,transparent),linear-gradient(transparent,#000 10%);mask-composite:intersect}
+.phase{position:absolute;left:28px;top:24px;display:flex;align-items:center;gap:9px;font-size:15px;color:#fff}
+.phase::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--lime)}
 .drop::after{content:"";position:absolute;z-index:-1;inset:210px 0 0;background:linear-gradient(transparent,rgba(14,19,22,.84) 190px,#0f1518 370px)}
 .drop.over{outline:2px dashed var(--lime);outline-offset:-12px}
 .drop h1{font-size:clamp(38px,4.2vw,58px);line-height:1.03}
@@ -100,6 +106,13 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;p
 .placeholder dl i{grid-row:span 2;width:60px;height:60px;border-radius:10px;filter:saturate(.35);display:grid;place-items:center;color:#fff;font-style:normal;font-size:19px}
 .placeholder dt{font-size:20px;letter-spacing:-.01em}
 .placeholder dd{margin:0;color:var(--mut);font-size:15.5px}
+
+.inside{margin-top:44px}
+.inside ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.inside li{border-radius:14px;padding:20px 22px;color:#fff;background:var(--slate)}
+.inside b{display:block;font-weight:400;font-size:34px;line-height:1.1;letter-spacing:-.035em}
+.inside h3{font-size:17px;margin:12px 0 5px}
+.inside p{font-size:15px;color:rgba(255,255,255,.9)}
 
 /* results */
 .card{border:1px solid var(--line);border-radius:16px;background:#fff;padding:26px;margin-bottom:14px}
@@ -238,10 +251,10 @@ table.hist tr.cur td{background:#eef3f5}
   .top .seg button{padding:0 14px}
   .top:has(#proBtn:not([hidden])) .brand b{display:none}
   .pro-btn{padding:0 16px}
-  .drop{padding:270px 20px 24px}.drop::before{height:420px}.drop::after{inset:130px 0 0}
+  .drop{padding:270px 20px 24px}.pf{--h:420px}.phase{left:18px;top:16px}.drop::after{inset:130px 0 0}
   .drop .lead{font-size:17px}.drop .btn{flex:1;padding:0 12px}.guide{gap:0 16px;font-size:14.5px}
   #stageWrap,#camWrap{padding:10px 10px 16px}
-  .metrics,.two{grid-template-columns:1fr}
+  .metrics,.two,.inside ol{grid-template-columns:1fr}
   .two{gap:24px}
   .card{padding:20px}
   .gbar{grid-template-columns:140px 1fr 30px;gap:10px;font-size:15px}
@@ -286,8 +299,11 @@ table.hist tr.cur td{background:#eef3f5}
   <div id="printHead"><b>FaceMetric report</b> · <span id="printDate"></span> · <span class="siteUrl"></span></div>
   <section id="stageCol">
     <div id="drop" class="drop">
-      <h1>Add a photo.<span>See the geometry.</span></h1>
-      <p class="lead">478 landmarks and 19 measurements, each drawn on your photo, explained and compared with its reference range.</p>
+      <div class="pf on" data-face="m"><img src="../assets/portrait-m.jpg" alt=""><canvas aria-hidden="true"></canvas></div>
+      <div class="pf" data-face="f"><img src="../assets/portrait-f.jpg" alt=""><canvas aria-hidden="true"></canvas></div>
+      <p class="phase" id="phase" aria-hidden="true">Locating face</p>
+      <h1>Neural face analysis<span>in 478 points.</span></h1>
+      <p class="lead">A deep neural network fits a 478-point 3D mesh to your face, solves your head pose and rotates the mesh to face the camera. Then it measures 19 proportions and uses the width of your iris to estimate real-world scale.</p>
       <div class="btns">
         <button class="btn primary" id="pickBtn">Upload photo</button>
         <button class="btn" id="camBtn">Use camera</button>
@@ -298,7 +314,7 @@ table.hist tr.cur td{background:#eef3f5}
         <li>Even light, no hard shadows</li><li>Hair off forehead and jaw</li>
         <li>Camera at eye level</li><li>Stand 1.5 m back and zoom in</li>
       </ul>
-      <p class="privacy">Drop, paste or pick an image. The photo is analysed in this browser tab and is never uploaded. The portrait above is AI-generated.</p>
+      <p class="privacy">Drop, paste or pick an image. The photo is analysed in this browser tab and is never uploaded. The portraits above are AI-generated.</p>
       <p class="err" id="err" hidden></p>
     </div>
 
@@ -328,11 +344,20 @@ table.hist tr.cur td{background:#eef3f5}
       <h2>What gets <span>measured</span></h2>
       <dl>
         <div><i style="background:url(../assets/eye.jpg) 46% 52%/170%"></i><dt>Eyes</dt><dd>Canthal tilt, eye shape, eye separation and gap, brow height and brow tilt.</dd></div>
-        <div><i style="background:url(../assets/portrait-f.jpg) 50% 45%/420%"></i><dt>Midface and nose</dt><dd>Midface ratio, width-to-height (FWHR), nose against eye gap and mouth, nasal index.</dd></div>
+        <div><i style="background:url(../assets/portrait-f.jpg) 50% 54%/420%"></i><dt>Midface and nose</dt><dd>Midface ratio, width-to-height (FWHR), nose against eye gap and mouth, nasal index.</dd></div>
         <div><i style="background:url(../assets/portrait-m.jpg) 50% 58%/330%"></i><dt>Lower face and jaw</dt><dd>Jaw against cheekbones, jaw angle, chin to philtrum, lower-third split, lip ratio.</dd></div>
-        <div><i style="background:url(../assets/portrait-f.jpg) 50% 30%/165%"></i><dt>Proportions and symmetry</dt><dd>Facial thirds, facial index, face shape, left-right symmetry and raw distances.</dd></div>
+        <div><i style="background:url(../assets/portrait-f.jpg) 50% 48%/190%"></i><dt>Proportions and symmetry</dt><dd>Facial thirds, facial index, face shape, left-right symmetry and raw distances.</dd></div>
         <div><i style="background:linear-gradient(150deg,#7d97a3,#34474f)">/10</i><dt>Rating and tips</dt><dd>A harmony score, a rating out of 10, your strongest and weakest ratios, and what you can change.</dd></div>
       </dl>
+      <div class="inside">
+        <h2>Inside the <span>model</span></h2>
+        <ol>
+          <li><b>478</b><h3>3D landmarks</h3><p>A detector locates your face, crops to it and runs again at higher detail. The network then places 478 points with depth, including both irises.</p></li>
+          <li><b>4 × 4</b><h3>Head-pose matrix</h3><p>Yaw, pitch and roll are solved from a transformation matrix, and the mesh is rotated to face the camera before anything is measured.</p></li>
+          <li><b>52</b><h3>Expression signals</h3><p>Facial-movement coefficients pick up things like a smile or a squint, so you are warned when an expression could skew the result.</p></li>
+          <li><b>11.7 mm</b><h3>Iris calibration</h3><p>Adult irises are nearly the same width, which turns pixels into estimated millimetres. Each scored ratio is then rated on a Gaussian curve.</p></li>
+        </ol>
+      </div>
     </div>
   </section>
 </main>
@@ -1080,7 +1105,7 @@ $('#copyBtn').onclick = async () => {
   try { await navigator.clipboard.writeText(txt); $('#copyBtn').textContent='Copied'; } catch { $('#copyBtn').textContent='Copy failed'; }
   setTimeout(()=>$('#copyBtn').textContent='Copy stats',1400);
 };
-$('#sexSeg').onclick = e => { const b=e.target.closest('button'); if (!b) return; state.sex=b.dataset.sex;
+$('#sexSeg').onclick = e => { const b=e.target.closest('button'); if (!b) return; state.sex=b.dataset.sex; showFace(state.sex);
   document.querySelectorAll('#sexSeg button').forEach(x=>x.classList.toggle('on',x===b)); render(); };
 $('#layerChips').onclick = e => { const b=e.target.closest('.chip'); if (!b) return; state.layer=b.dataset.layer; state.focus=null;
   document.querySelectorAll('.metric.pin').forEach(x=>x.classList.remove('pin')); renderChips(); drawOverlay(); };
@@ -1098,6 +1123,56 @@ res.addEventListener('mouseover', e => { const c=e.target.closest('.metric:not(.
 res.addEventListener('mouseleave', () => { if (state.hover){ state.hover=null; drawOverlay(); } });
 window.addEventListener('resize', drawOverlay);
 $('#stage').addEventListener('animationend', () => $('#stage').classList.remove('scanning'));
+
+/* ---------- upload card: portraits with a looping analysis overlay ----------
+   Points and read-outs in ../assets/scans.json are this app's own results for the two portraits.
+   Rescan them if either image changes. */
+const demo = { data:null, sex:'m', t0:0 }, LOOP = 8.6;
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function showFace(sex){
+  demo.sex = sex; demo.t0 = performance.now();
+  document.querySelectorAll('.pf').forEach(p => p.classList.toggle('on', p.dataset.face === sex));
+  if (still) demoFrame(demo.t0);
+}
+function paintDemo(cv, scan, edges, t){
+  const w = cv.clientWidth, d = Math.min(2, devicePixelRatio || 1), W = Math.round(w*d), H = Math.round(cv.clientHeight*d); if (!W) return;
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  const c = cv.getContext('2d'), P = scan.pts.map(([x,y]) => [x*W, y*H]), u = d*Math.max(.8, w/448);
+  const ease = v => v <= 0 ? 0 : v >= 1 ? 1 : 1-(1-v)**3;
+  const line = (a, b, k, wd, col) => { if (k <= 0) return; c.strokeStyle = col; c.lineWidth = wd*u; c.beginPath(); c.moveTo(a[0],a[1]); c.lineTo(a[0]+(b[0]-a[0])*k, a[1]+(b[1]-a[1])*k); c.stroke(); };
+  const dot = (p, k) => { if (k <= 0) return; c.fillStyle = '#fff'; c.beginPath(); c.arc(p[0], p[1], 2.3*u, 0, 7); c.fill(); };
+  const tag = (x, y, text, k, right) => { if (k <= 0) return; c.save(); c.globalAlpha = k; c.font = `500 ${12.5*u}px ${C_MONO}`; const tw = c.measureText(text).width+14*u, x0 = right ? x-tw : x;
+    c.fillStyle = 'rgba(34,43,48,.86)'; c.beginPath(); c.roundRect(x0, y-11*u, tw, 22*u, 6*u); c.fill(); c.fillStyle = '#fff'; c.textBaseline = 'middle'; c.fillText(text, x0+7*u, y+u); c.restore(); };
+  c.clearRect(0, 0, W, H); c.lineCap = 'round';
+  const top = P[10][1], sweep = top + (P[152][1]-top)*1.06*ease(t/1.9), lime = '#c9ff4a';
+  c.strokeStyle = 'rgba(255,255,255,.3)'; c.lineWidth = .6*u; c.beginPath();
+  for (let i = 0; i < edges.length; i += 2) { const a = P[edges[i]], b = P[edges[i+1]]; if (a[1] < sweep && b[1] < sweep) { c.moveTo(a[0],a[1]); c.lineTo(b[0],b[1]); } }
+  c.stroke(); c.fillStyle = 'rgba(255,255,255,.75)';
+  for (const p of P) if (p[1] < sweep) c.fillRect(p[0]-.6*u, p[1]-.6*u, 1.2*u, 1.2*u);
+  if (t < 2) line([P[234][0],sweep], [P[454][0],sweep], 1, 1.4, lime);
+  const k1 = ease((t-1.9)/.7), k2 = ease((t-2.4)/.7), k3 = ease((t-2.9)/.7), over = (P[454][0]-P[234][0])*.08;
+  for (const i of [9, 2, 152]) line([P[234][0]-over,P[i][1]], [P[454][0]+over,P[i][1]], k1, 1, 'rgba(255,255,255,.65)');
+  const m = [(P[468][0]+P[473][0])/2, (P[468][1]+P[473][1])/2], lip = [m[0],P[0][1]];
+  line(P[468], P[473], k2, 1.5, '#fff'); line(m, lip, k2, 1.5, '#fff'); dot(P[468], k2); dot(P[473], k2); dot(lip, k2);
+  let end = null;
+  for (const [i, o] of [[133,33],[362,263]]) { const a = P[i], b = P[o]; end = [b[0]+(b[0]-a[0])*.6, b[1]+(b[1]-a[1])*.6]; line(a, end, k3, 1.8, lime); dot(a, k3); dot(b, k3); }
+  for (const [a, b] of [[172,176],[397,400]]) { line(P[a], P[b], k3, 1.8, lime); dot(P[a], k3); dot(P[b], k3); }
+  tag(m[0]+8*u, (m[1]+lip[1])/2, scan.read.mid, k2); tag(end[0]+7*u, end[1], scan.read.tilt, k3); tag(P[172][0]-10*u, P[172][1], scan.read.jaw, k3, true);
+}
+function demoFrame(now){
+  const cv = document.querySelector(`.pf[data-face=${demo.sex}] canvas`), scan = demo.data?.[demo.sex];
+  if (!scan || !cv.clientWidth) return;
+  const t = still ? 5 : ((now-demo.t0)/1000) % LOOP;
+  cv.style.opacity = clamp((LOOP-.5-t)/1, 0, 1); // hold, fade out, leave the plain photo for a moment, start again
+  paintDemo(cv, scan, demo.data.edges, t);
+  const say = t < .5 ? 'Locating face' : t < 1.9 ? 'Fitting 478 landmarks' : t < 3.6 ? 'Measuring proportions' : `Harmony rating ${scan.read.rating} / 10`;
+  if ($('#phase').textContent !== say) $('#phase').textContent = say;
+}
+fetch('../assets/scans.json').then(r => r.json()).then(j => {
+  demo.data = j; showFace(state.sex);
+  if (still) { window.addEventListener('resize', () => demoFrame(0)); return; }
+  (function loop(now){ demoFrame(now); requestAnimationFrame(loop); })(performance.now());
+}).catch(() => { $('#phase').hidden = true; }); // Without the data the plain portraits still show.
 
 /* ---------- Pro: license, history, PDF ---------- */
 const PRO_KEY = 'fm_pro', HIST_KEY = 'fm_history';
