@@ -3,905 +3,573 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FaceMetric — facial proportion analyser</title>
+<title>FaceMetric · Facial proportion analysis from one photo</title>
+<meta name="description" content="Measure 19 facial ratios from a single photo: canthal tilt, midface ratio, FWHR, jaw angle, facial thirds and symmetry. Drawn on your face, explained, with a personal improvement plan. Free and private: your photo never leaves your device.">
+<meta property="og:title" content="FaceMetric · Your face, measured">
+<meta property="og:description" content="19 facial ratios from one photo, drawn on your face and explained. Free, private, in your browser.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#f4f2ee">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#0a0c0f; --panel:#11141a; --panel2:#171b23; --line:#242a35; --text:#e9edf2; --mut:#939dad; --dim:#5f6878;
-  --acc:#c9ff4a; --eyes:#5fe3ff; --mid:#ffc24d; --low:#ff7fb5; --prop:#b7a0ff;
-  --bad:#ff6b5e; --ok:#58e08a; --warn:#ffc24d;
+  --paper:#f4f2ee; --paper2:#ebe8e2; --card:#fbfaf8; --ink:#0f1114; --ink2:#2a2e35; --mut:#5c626c; --dim:#8a8f98; --line:#dcd8d0;
+  --night:#0b0d10; --night2:#14171c; --nline:#262b33; --ntext:#e9edf2; --nmut:#939dad;
+  --acc:#c9ff4a; --accink:#3d6a00; --eyes:#5fe3ff; --mid:#ffc24d; --low:#ff7fb5; --prop:#b7a0ff;
+  --serif:"Instrument Serif","Iowan Old Style","Palatino Linotype",Georgia,serif;
+  --sans:Inter,"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
   --mono:ui-monospace,"Cascadia Mono","SF Mono",Consolas,Menlo,monospace;
-  --sans:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --w:1240px;
 }
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.5}
-body{min-height:100vh;background:
-  radial-gradient(900px 500px at 12% -10%,rgba(201,255,74,.06),transparent 60%),
-  radial-gradient(700px 500px at 100% 0%,rgba(95,227,255,.05),transparent 60%),var(--bg)}
-button{font:inherit;color:inherit;cursor:pointer}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit}
 h1,h2,h3,h4,p{margin:0}
+img{max-width:100%;display:block}
+.wrap{max-width:var(--w);margin:0 auto;padding:0 28px}
+@media (max-width:640px){.wrap{padding:0 18px}}
 .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
 
-.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 24px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;background:rgba(10,12,15,.86);backdrop-filter:blur(10px)}
-.brand{display:flex;align-items:baseline;gap:10px;font-weight:800;letter-spacing:.14em;font-size:14px}
-.brand i{display:inline-block;width:10px;height:10px;border-radius:50%;border:2px solid var(--acc);box-shadow:0 0 0 3px rgba(201,255,74,.15);transform:translateY(1px)}
-.brand span{font-weight:500;letter-spacing:.02em;color:var(--mut);font-size:13px}
-.top-right{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:flex-end}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--panel)}
-.seg button{white-space:nowrap;border:0;background:none;padding:5px 13px;border-radius:999px;font-size:13px;color:var(--mut)}
-.seg button.on{background:var(--text);color:#0a0c0f;font-weight:600}
-.status{font-size:12px;color:var(--mut);font-family:var(--mono);display:inline-flex;align-items:center;gap:7px}
-.status::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--warn)}
-.status.ready::before{background:var(--ok)}
-.status.err::before{background:var(--bad)}
+/* nav */
+.nav{position:sticky;top:0;z-index:30;background:rgba(244,242,238,.82);backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid transparent;transition:border-color .2s}
+.nav.scrolled{border-bottom-color:var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:28px;height:68px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.16em;font-size:13.5px;text-decoration:none}
+.logo i{width:12px;height:12px;border-radius:50%;border:2.5px solid var(--ink);position:relative}
+.logo i::after{content:"";position:absolute;inset:2px;border-radius:50%;background:var(--accink)}
+.nav nav{display:flex;gap:26px;margin-left:auto;font-size:14.5px}
+.nav nav a{text-decoration:none;color:var(--ink2)}
+.nav nav a:hover{color:var(--ink)}
+@media (max-width:860px){.nav nav{display:none}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;padding:12px 22px;font-weight:600;font-size:15px;text-decoration:none;border:1px solid transparent;cursor:pointer;transition:transform .15s,background .15s,border-color .15s;white-space:nowrap}
+.btn:hover{transform:translateY(-1px)}
+.btn.dark{background:var(--ink);color:var(--paper)}
+.btn.dark:hover{background:#000}
+.btn.line{border-color:#c9c4ba;color:var(--ink)}
+.btn.line:hover{border-color:var(--ink)}
+.btn.lime{background:var(--acc);color:#0b0e06}
+.btn.sm{padding:9px 16px;font-size:14px}
+.nav .btn{margin-left:4px}
+@media (max-width:860px){.nav .btn{margin-left:auto}}
+.arrow{display:inline-block;transition:transform .15s}
+.btn:hover .arrow{transform:translateX(3px)}
 
-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;padding:24px;max-width:1500px;margin:0 auto;align-items:start}
-@media (max-width:1000px){main{grid-template-columns:1fr;padding:16px}}
-#stageCol{position:sticky;top:76px}
-@media (max-width:1000px){#stageCol{position:static}}
-@media (max-width:640px){.brand span,#modelStatus.ready{display:none}.top{padding:12px 16px}}
+/* hero */
+.hero{padding:64px 0 40px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);gap:56px;align-items:center}
+@media (max-width:980px){.hero .wrap{grid-template-columns:1fr;gap:36px}.hero{padding-top:36px}}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;color:var(--mut)}
+.eyebrow::before{content:"";width:22px;height:1.5px;background:currentColor}
+.hero h1{font-family:var(--serif);font-weight:400;font-size:clamp(46px,6.4vw,86px);line-height:.98;letter-spacing:-.02em;margin:18px 0 22px}
+.hero h1 em{font-style:italic;color:var(--ink2)}
+.lede{font-size:clamp(17px,1.5vw,19px);color:var(--ink2);max-width:33em}
+.ctas{display:flex;gap:12px;flex-wrap:wrap;margin:30px 0 34px}
+.facts{display:flex;gap:30px;flex-wrap:wrap;padding-top:24px;border-top:1px solid var(--line);max-width:520px}
+.facts div{display:flex;flex-direction:column}
+.facts b{font-family:var(--serif);font-weight:400;font-size:38px;line-height:1}
+.facts span{font-size:13px;color:var(--mut);margin-top:4px}
 
-.drop{border:1.5px dashed #343c4a;border-radius:18px;padding:44px 28px;text-align:center;background:var(--panel);transition:border-color .15s,background .15s}
-.drop.over{border-color:var(--acc);background:#141a12}
-.drop h1{font-size:30px;line-height:1.15;letter-spacing:-.02em;font-weight:750;max-width:16ch;margin:0 auto 10px}
-.drop p.lead{color:var(--mut);max-width:44ch;margin:0 auto 22px}
-.btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-.btn{border:1px solid var(--line);background:var(--panel2);padding:10px 18px;border-radius:10px;font-weight:600;font-size:14px}
-.btn:hover{border-color:#3b4454}
-.btn.primary{background:var(--acc);border-color:var(--acc);color:#0b0e06}
-.btn.primary:hover{filter:brightness(1.07)}
-.btn:disabled{opacity:.5;cursor:not-allowed}
-.btn.sm{padding:7px 12px;font-size:13px}
-.guide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px;text-align:left;margin:26px auto 0;max-width:460px;font-size:13px;color:var(--mut);padding:0;list-style:none}
-.guide li{padding-left:18px;position:relative}
-.guide li::before{content:"";position:absolute;left:0;top:.55em;width:8px;height:2px;background:var(--acc)}
-.privacy{margin-top:22px;font-size:12px;color:var(--dim)}
-.err{margin-top:16px;color:var(--bad);font-size:13.5px}
+.scan{position:relative;border-radius:28px;background:var(--night);overflow:hidden;aspect-ratio:1/1.04;box-shadow:0 40px 80px -30px rgba(15,17,20,.45)}
+.scan canvas{position:absolute;inset:0;width:100%;height:100%}
+.scan .chip{position:absolute;display:flex;flex-direction:column;gap:1px;padding:10px 14px;border-radius:14px;background:rgba(20,23,28,.78);border:1px solid var(--nline);backdrop-filter:blur(8px);color:var(--ntext);font-size:12px;opacity:0;transform:translateY(8px);transition:opacity .6s,transform .6s}
+.scan .chip.on{opacity:1;transform:none}
+.scan .chip span{color:var(--nmut);letter-spacing:.04em}
+.scan .chip b{font-family:var(--mono);font-size:18px;font-weight:700}
+.scan .tag{position:absolute;left:18px;bottom:16px;font-family:var(--mono);font-size:11px;color:var(--nmut);letter-spacing:.06em}
+.scan .rating{position:absolute;right:18px;bottom:16px;display:flex;align-items:center;gap:10px;color:var(--ntext);opacity:0;transition:opacity .8s}
+.scan .rating.on{opacity:1}
+.scan .rating b{font-family:var(--mono);font-size:30px;line-height:1}
+.scan .rating span{font-size:11.5px;color:var(--nmut);line-height:1.3}
 
-#stage{position:relative;width:min(100%,calc((100vh - 200px) * var(--ar,0.8)));margin:0 auto;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#000}
-#stage canvas{display:block;width:100%;height:auto}
-#stage #overlay{position:absolute;inset:0;height:100%}
-.scanline{position:absolute;left:0;right:0;height:26%;top:-30%;pointer-events:none;opacity:0;
-  background:linear-gradient(to bottom,transparent,rgba(201,255,74,.18) 80%,rgba(201,255,74,.9) 99%,transparent)}
-#stage.scanning .scanline{animation:scan 1.15s cubic-bezier(.45,0,.4,1) 1}
-@keyframes scan{0%{top:-30%;opacity:1}100%{top:104%;opacity:1}}
-@media (prefers-reduced-motion:reduce){#stage.scanning .scanline{animation:none}}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px auto 0;justify-content:center}
-.chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 12px;font-size:12.5px;color:var(--mut);display:inline-flex;align-items:center;gap:7px}
-.chip i{width:8px;height:8px;border-radius:50%;background:var(--c,var(--mut))}
-.chip.on{color:var(--text);border-color:var(--c,var(--text));background:var(--panel2)}
-.stage-actions{display:flex;gap:8px;justify-content:center;margin-top:12px}
-.hint{font-size:12px;color:var(--dim);text-align:center;margin-top:10px}
+/* sections */
+section{scroll-margin-top:80px}
+.sec{padding:110px 0}
+@media (max-width:640px){.sec{padding:76px 0}}
+.sec-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:end;margin-bottom:54px}
+@media (max-width:860px){.sec-head{grid-template-columns:1fr;gap:16px}}
+h2{font-family:var(--serif);font-weight:400;font-size:clamp(38px,4.6vw,62px);line-height:1.02;letter-spacing:-.015em;margin-top:14px}
+h2 em{font-style:italic}
+.sec-head p{color:var(--ink2);font-size:17px;max-width:34em}
 
-#camWrap{text-align:center}
-#video{width:100%;max-height:calc(100vh - 220px);border-radius:14px;border:1px solid var(--line);background:#000;transform:scaleX(-1)}
+/* measurement groups */
+.groups{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+@media (max-width:1000px){.groups{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.groups{grid-template-columns:1fr}}
+.group{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px 24px 22px;display:flex;flex-direction:column}
+.group .dot{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 22%,transparent)}
+.group h3{font-family:var(--serif);font-weight:400;font-size:28px;line-height:1.1;margin:22px 0 10px}
+.group p{font-size:14.5px;color:var(--mut);margin-bottom:18px}
+.group ul{list-style:none;padding:0;margin:auto 0 0;border-top:1px solid var(--line)}
+.group li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.group li span:last-child{font-family:var(--mono);font-size:12.5px;color:var(--mut)}
 
-#results{min-width:0}
-.placeholder{border:1px solid var(--line);border-radius:18px;padding:26px;background:var(--panel)}
-.placeholder h2{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);font-weight:600;margin-bottom:14px}
-.placeholder dl{margin:0;display:grid;gap:12px}
-.placeholder dt{font-weight:650}
-.placeholder dd{margin:2px 0 0;color:var(--mut);font-size:13.5px}
+/* feature split with image */
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px;align-items:center}
+.split.rev .media{order:2}
+@media (max-width:900px){.split{grid-template-columns:1fr;gap:34px}.split.rev .media{order:0}}
+.media{position:relative;border-radius:26px;overflow:hidden;background:var(--night);aspect-ratio:4/5}
+.media .photo{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity .8s}
+.media.loaded .photo{opacity:1}
+.media .fallback{position:absolute;inset:0}
+.media.loaded .fallback{display:none}
+.media figcaption{position:absolute;left:16px;right:16px;bottom:16px;display:flex;justify-content:space-between;gap:10px;font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:rgba(233,237,242,.8)}
+.media .callout{position:absolute;padding:9px 13px;border-radius:12px;background:rgba(11,13,16,.72);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(8px);color:#e9edf2;font-size:12px}
+.media .callout b{display:block;font-family:var(--mono);font-size:17px}
+.points{list-style:none;padding:0;margin:28px 0 0;display:grid;gap:22px}
+.points li{display:grid;grid-template-columns:44px 1fr;gap:16px}
+.points .n{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:13px;color:var(--mut);background:var(--card)}
+.points h4{font-size:17px;font-weight:600;margin-bottom:3px}
+.points p{color:var(--mut);font-size:15px}
 
-.card{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:20px;margin-bottom:16px}
-.sec-h{display:flex;align-items:center;gap:10px;margin:26px 0 12px;font-size:12.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--mut);font-weight:650}
-.sec-h i{width:9px;height:9px;border-radius:50%;background:var(--c,var(--mut))}
-.sec-h b{margin-left:auto;font-family:var(--mono);letter-spacing:0;color:var(--text);font-weight:600}
+/* dark band */
+.dark{background:var(--night);color:var(--ntext)}
+.dark .eyebrow{color:var(--nmut)}
+.dark .sec-head p,.dark .lede{color:#b9c1cd}
 
-.summary{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center}
-@media (max-width:520px){.summary{grid-template-columns:1fr;justify-items:center;text-align:center}}
-.ring{position:relative;width:148px;height:148px}
+/* sample report */
+.report{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px}
+@media (max-width:900px){.report{grid-template-columns:1fr}}
+.rcard{background:var(--night2);border:1px solid var(--nline);border-radius:22px;padding:24px}
+.rsum{display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center}
+@media (max-width:520px){.rsum{grid-template-columns:1fr;justify-items:start}}
+.ring{position:relative;width:136px;height:136px}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
 .ring circle{fill:none;stroke-width:9}
 .ring .bg{stroke:#222834}
-.ring .fg{stroke:var(--acc);stroke-linecap:round;transition:stroke-dashoffset 1s cubic-bezier(.2,.7,.2,1)}
+.ring .fg{stroke:var(--acc);stroke-linecap:round;transition:stroke-dashoffset 1.4s cubic-bezier(.2,.7,.2,1)}
 .ring .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.ring .big{font-family:var(--mono);font-size:44px;font-weight:700;letter-spacing:-.04em;line-height:1}
-.ring .of{font-size:12px;color:var(--mut);margin-top:4px;font-family:var(--mono)}
-.tier{font-size:24px;font-weight:750;letter-spacing:-.015em;line-height:1.2}
-.harm{color:var(--mut);font-size:13.5px;margin-top:4px}
-.harm b{color:var(--text);font-family:var(--mono)}
+.ring .in b{font-family:var(--mono);font-size:40px;letter-spacing:-.04em;line-height:1}
+.ring .in span{font-family:var(--mono);font-size:11px;color:var(--nmut);margin-top:4px}
+.tier{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.harm{color:var(--nmut);font-size:13.5px;margin-top:2px}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-@media (max-width:520px){.tags{justify-content:center}}
-.tag{font-size:12px;border:1px solid var(--line);border-radius:6px;padding:3px 8px;color:var(--mut);background:var(--panel2)}
-.tag b{color:var(--text);font-weight:600}
-.gbars{display:grid;gap:9px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
-.gbar{display:grid;grid-template-columns:150px 1fr 34px;gap:12px;align-items:center;font-size:13px}
-.gbar span:first-child{color:var(--mut)}
+.tags span{font-size:12px;border:1px solid var(--nline);border-radius:6px;padding:3px 8px;color:var(--nmut);background:#171b23}
+.tags b{color:var(--ntext);font-weight:600}
+.gbars{display:grid;gap:10px;margin-top:20px;padding-top:18px;border-top:1px solid var(--nline)}
+.gbar{display:grid;grid-template-columns:150px 1fr 30px;gap:12px;align-items:center;font-size:13px}
+.gbar span{color:var(--nmut)}
 .gbar .tr{height:6px;border-radius:3px;background:#222834;overflow:hidden}
-.gbar .tr i{display:block;height:100%;border-radius:3px;background:var(--c)}
-.gbar b{font-family:var(--mono);font-weight:600;text-align:right}
+.gbar .tr i{display:block;height:100%;width:0;border-radius:3px;background:var(--c);transition:width 1.2s cubic-bezier(.2,.7,.2,1)}
+.gbar b{font-family:var(--mono);text-align:right}
+.rmetrics{display:grid;gap:12px}
+.rm{background:var(--night2);border:1px solid var(--nline);border-radius:18px;padding:16px 18px}
+.rm header{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.rm h4{font-size:15px;font-weight:600}
+.rm .v{font-family:var(--mono);font-size:20px;font-weight:700;color:var(--c)}
+.rm .sub{font-family:var(--mono);font-size:12px;color:var(--nmut);margin-top:2px}
+.rbar{position:relative;height:8px;border-radius:4px;background:#222834;margin:12px 0 9px}
+.rbar .z{position:absolute;top:0;bottom:0;border-radius:4px;background:rgba(88,224,138,.35)}
+.rbar .m{position:absolute;top:-4px;width:3px;height:16px;border-radius:2px;background:var(--ntext);box-shadow:0 0 0 2px var(--night2)}
+.rm .row{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--nmut)}
+.pill{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:2px 8px;border-radius:999px;border:1px solid currentColor}
+.pill.ok{color:#58e08a} .pill.near{color:#b8e06a} .pill.off{color:#ffc24d}
+.rtip{background:linear-gradient(135deg,rgba(201,255,74,.1),rgba(95,227,255,.04) 70%);border:1px solid rgba(201,255,74,.35);border-radius:18px;padding:16px 18px}
+.rtip span{font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--acc)}
+.rtip h4{font-size:15px;margin:4px 0}
+.rtip p{font-size:13.5px;color:#b9c1cd}
+.sample-note{margin-top:18px;font-size:13px;color:var(--nmut)}
 
-.warns{display:grid;gap:8px;margin-bottom:16px}
-.warn{border:1px solid rgba(255,194,77,.35);background:rgba(255,194,77,.07);color:#ffe0a0;border-radius:12px;padding:10px 14px;font-size:13.5px}
-.warn b{color:#fff0cc}
+/* portraits */
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media (max-width:700px){.duo{grid-template-columns:1fr}}
+.duo .media{aspect-ratio:4/5}
+.duo .label{position:absolute;top:16px;left:16px;padding:6px 12px;border-radius:999px;background:rgba(244,242,238,.92);color:var(--ink);font-size:12.5px;font-weight:600}
 
-.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-@media (max-width:620px){.two{grid-template-columns:1fr}}
-.list h3{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);font-weight:650;margin-bottom:10px}
-.list ul{margin:0;padding:0;list-style:none;display:grid;gap:7px}
-.list li{display:flex;justify-content:space-between;gap:10px;font-size:14px}
-.list li b{font-family:var(--mono);font-weight:600}
+/* privacy */
+.privacy{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:10px}
+@media (max-width:860px){.privacy{grid-template-columns:1fr}}
+.pcard{border:1px solid var(--nline);border-radius:22px;padding:26px;background:var(--night2)}
+.pcard .ico{width:42px;height:42px;border-radius:12px;background:rgba(201,255,74,.12);display:flex;align-items:center;justify-content:center;margin-bottom:18px}
+.pcard h3{font-size:18px;font-weight:600;margin-bottom:6px}
+.pcard p{color:var(--nmut);font-size:14.5px}
 
-.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-@media (max-width:620px){.metrics{grid-template-columns:1fr}}
-.metric{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:14px 15px 13px;cursor:pointer;transition:border-color .12s,background .12s;text-align:left;position:relative}
-.metric:hover{border-color:#3a4353}
-.metric.pin{border-color:var(--c);background:var(--panel2);box-shadow:inset 3px 0 0 var(--c)}
-.metric header{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.metric h4{font-size:14.5px;font-weight:650}
-.metric .val{font-family:var(--mono);font-size:19px;font-weight:700;color:var(--c);white-space:nowrap}
-.metric .sub{font-size:12px;color:var(--mut);font-family:var(--mono);margin-top:2px;min-height:18px}
-.bar{position:relative;height:8px;border-radius:4px;background:#222834;margin:11px 0 8px}
-.bar .zone{position:absolute;top:0;bottom:0;border-radius:4px;background:rgba(88,224,138,.35)}
-.bar .mark{position:absolute;top:-4px;width:3px;height:16px;border-radius:2px;background:var(--text);transform:translateX(-1.5px);box-shadow:0 0 0 2px var(--panel)}
-.metric .row{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mut);gap:8px;flex-wrap:wrap}
-.pill{white-space:nowrap;flex:none;font-size:11px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;padding:2px 8px;border-radius:999px;border:1px solid currentColor}
-.pill.s3{color:var(--ok)} .pill.s2{color:#b8e06a} .pill.s1{color:var(--warn)} .pill.s0{color:var(--bad)} .pill.si{color:var(--dim)}
-.metric .exp{font-size:12.5px;color:var(--mut);margin-top:10px;line-height:1.5}
+/* pricing */
+.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;max-width:900px}
+@media (max-width:760px){.plans{grid-template-columns:1fr}}
+.plan{border:1px solid var(--line);border-radius:26px;padding:32px 30px;background:var(--card);display:flex;flex-direction:column;position:relative}
+.plan.pro{background:var(--night);color:var(--ntext);border-color:var(--night)}
+.plan h3{font-size:15px;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
+.plan .price{font-family:var(--serif);font-size:64px;line-height:1;margin:18px 0 4px}
+.plan .price small{font-family:var(--sans);font-size:15px;color:var(--mut);margin-left:6px}
+.plan.pro .price small{color:var(--nmut)}
+.plan .price s{font-size:34px;color:var(--nmut);margin-left:10px}
+.plan .desc{color:var(--mut);font-size:15px;margin-bottom:24px}
+.plan.pro .desc{color:var(--nmut)}
+.plan ul{list-style:none;padding:0;margin:0 0 28px;display:grid;gap:11px;font-size:15px}
+.plan li{padding-left:26px;position:relative}
+.plan li::before{content:"";position:absolute;left:2px;top:.42em;width:11px;height:6px;border-left:2px solid var(--accink);border-bottom:2px solid var(--accink);transform:rotate(-45deg)}
+.plan.pro li::before{border-color:var(--acc)}
+.plan .btn{margin-top:auto}
+.badge{position:absolute;top:22px;right:22px;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:var(--acc);color:#0b0e06;padding:5px 10px;border-radius:999px}
 
-.tips{display:grid;gap:10px}
-.tip{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:14px 16px}
-.tip .k{font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:650;color:var(--acc)}
-.tip.gen .k{color:var(--mut)}
-.tip h4{font-size:15px;font-weight:650;margin:3px 0 5px}
-.tip p{font-size:13.5px;color:#b9c1cd}
+/* faq */
+.faq{max-width:860px;border-top:1px solid var(--line)}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;padding:22px 44px 22px 0;font-size:18px;font-weight:500;position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";position:absolute;right:6px;top:50%;width:12px;height:12px;border-right:1.8px solid var(--ink);border-bottom:1.8px solid var(--ink);transform:translateY(-70%) rotate(45deg);transition:transform .2s}
+.faq details[open] summary::after{transform:translateY(-30%) rotate(-135deg)}
+.faq details p{padding:0 44px 24px 0;color:var(--ink2);font-size:16px;max-width:46em}
 
-table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{text-align:right;padding:7px 8px;border-bottom:1px solid var(--line)}
-th:first-child,td:first-child{text-align:left}
-th{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);font-weight:650}
-td:not(:first-child){font-family:var(--mono);font-variant-numeric:tabular-nums}
-.tablewrap{overflow-x:auto}
-.foot{font-size:12.5px;color:var(--dim);margin:22px 0 40px;line-height:1.6}
-.foot b{color:var(--mut)}
-[hidden]{display:none!important}
+/* final cta + footer */
+.final{text-align:center}
+.final h2{max-width:14em;margin:14px auto 18px}
+.final p{color:#b9c1cd;max-width:34em;margin:0 auto 32px;font-size:17px}
+footer{padding:46px 0 56px;font-size:13.5px;color:var(--mut)}
+footer .wrap{display:grid;grid-template-columns:1fr auto;gap:24px}
+@media (max-width:760px){footer .wrap{grid-template-columns:1fr}}
+footer nav{display:flex;gap:20px;flex-wrap:wrap}
+footer nav a{text-decoration:none}
+footer .legal{grid-column:1/-1;border-top:1px solid var(--line);padding-top:20px;font-size:12.5px;color:var(--dim);max-width:80em}
+
+/* reveal on scroll */
+.rv{opacity:0;transform:translateY(18px);transition:opacity .8s,transform .8s}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}}
 </style>
 </head>
 <body>
-<header class="top">
-  <div class="brand"><i></i>FACEMETRIC <span>facial proportion analyser</span></div>
-  <div class="top-right">
-    <div class="seg" id="sexSeg" role="group" aria-label="Reference ideals">
-      <button data-sex="m" class="on">Male ideals</button><button data-sex="f">Female ideals</button>
-    </div>
-    <span id="modelStatus" class="status">loading face model</span>
+
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="logo" href="./"><i></i>FACEMETRIC</a>
+    <nav aria-label="Main">
+      <a href="#how">How it works</a>
+      <a href="#measurements">Measurements</a>
+      <a href="#report">Report</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a class="btn dark sm" href="app/">Start free scan <span class="arrow">→</span></a>
   </div>
 </header>
 
 <main>
-  <section id="stageCol">
-    <div id="drop" class="drop">
-      <h1>Scan a face. Get every ratio.</h1>
-      <p class="lead">478 landmarks, 20 measurements, each drawn on your photo, explained and scored against the commonly cited ideal range.</p>
-      <div class="btns">
-        <button class="btn primary" id="pickBtn">Upload photo</button>
-        <button class="btn" id="camBtn">Use camera</button>
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow">Facial proportion analysis</span>
+      <h1>Your face, <em>measured.</em></h1>
+      <p class="lede">FaceMetric maps 478 points on your face from a single photo and measures 19 proportions, from canthal tilt and midface ratio to jaw angle and symmetry. Every number is drawn on your photo, explained in plain language and turned into practical advice.</p>
+      <div class="ctas">
+        <a class="btn dark" href="app/">Start your free scan <span class="arrow">→</span></a>
+        <a class="btn line" href="#report">See a sample report</a>
       </div>
-      <input type="file" id="file" accept="image/*" hidden>
-      <ul class="guide">
-        <li>Face the lens straight on</li><li>Neutral face, lips closed</li>
-        <li>Even light, no hard shadows</li><li>Hair off forehead and jaw</li>
-        <li>Camera at eye level</li><li>Stand 1.5 m back and zoom in</li>
-      </ul>
-      <p class="privacy">Drop, paste or pick an image. The photo is analysed in this browser tab and is never uploaded.</p>
-      <p class="err" id="err" hidden></p>
-    </div>
-
-    <div id="camWrap" hidden>
-      <video id="video" playsinline autoplay muted></video>
-      <div class="stage-actions">
-        <button class="btn primary" id="snapBtn">Capture</button>
-        <button class="btn" id="camCancel">Cancel</button>
+      <div class="facts">
+        <div><b>478</b><span>facial landmarks</span></div>
+        <div><b>19</b><span>measurements</span></div>
+        <div><b>~30s</b><span>from photo to report</span></div>
+        <div><b>0</b><span>photos uploaded</span></div>
       </div>
     </div>
+    <div class="scan" id="scan" aria-label="Animated example of a facial landmark scan">
+      <canvas id="scanCanvas"></canvas>
+      <div class="chip" data-at="1" style="--c:var(--eyes);left:7%;top:31%"><span>Canthal tilt</span><b style="color:var(--eyes)">+3.6°</b></div>
+      <div class="chip" data-at="2" style="right:7%;top:46%"><span>Midface ratio</span><b style="color:var(--mid)">0.98</b></div>
+      <div class="chip" data-at="3" style="left:8%;top:72%"><span>Jaw angle</span><b style="color:var(--low)">94.1°</b></div>
+      <div class="chip" data-at="2" style="right:8%;top:14%"><span>Facial thirds</span><b style="color:var(--prop)">32 · 34 · 34</b></div>
+      <span class="tag">SAMPLE SCAN · LANDMARK MESH</span>
+      <div class="rating" id="scanRating"><b>8.1</b><span>harmony<br>rating /10</span></div>
+    </div>
+  </div>
+</section>
 
-    <div id="stageWrap" hidden>
-      <div id="stage"><canvas id="photo"></canvas><canvas id="overlay"></canvas><div class="scanline"></div></div>
-      <div class="chips" id="layerChips"></div>
-      <div class="stage-actions">
-        <button class="btn sm" id="newBtn">New photo</button>
-        <button class="btn sm" id="copyBtn">Copy stats</button>
+<section class="sec" id="how" style="padding-top:70px">
+  <div class="wrap split">
+    <figure class="media rv" data-src="assets/portrait-m.jpg" style="margin:0">
+      <div class="photo"></div>
+      <canvas class="fallback" data-mesh></canvas>
+      <div class="callout" style="left:16px;top:16px"><span>Step 1</span><b>Neutral, front-on photo</b></div>
+      <figcaption><span>EVEN LIGHT · LENS AT EYE LEVEL</span><span>1.5 M AWAY</span></figcaption>
+    </figure>
+    <div class="rv">
+      <span class="eyebrow">How it works</span>
+      <h2>A clinical-grade read of your face, <em>in half a minute.</em></h2>
+      <ol class="points">
+        <li><span class="n">01</span><div><h4>Take or upload a photo</h4><p>Face the camera with a relaxed expression, hair off your forehead and soft, even light. Your phone camera is enough.</p></div></li>
+        <li><span class="n">02</span><div><h4>We map 478 landmarks</h4><p>A face-landmark model finds your eyes, brows, nose, lips and jawline in 3D, then corrects for head tilt and turn before anything is measured.</p></div></li>
+        <li><span class="n">03</span><div><h4>Get your measurements and plan</h4><p>Each ratio is drawn on your photo, scored against the commonly cited ideal range and explained, followed by tips aimed at the ratios that scored lowest.</p></div></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="measurements" style="background:var(--paper2)">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div><span class="eyebrow">What we measure</span><h2>Nineteen proportions, <em>four regions.</em></h2></div>
+      <p>The ratios aesthetic research and the looksmaxxing community come back to most, measured the same way every time so you can compare scans over months.</p>
+    </div>
+    <div class="groups">
+      <article class="group rv" style="--c:var(--eyes)"><span class="dot"></span><h3>Eyes</h3><p>The tilt, shape and spacing that shape how intense or open your gaze reads.</p>
+        <ul><li><span>Canthal tilt</span><span>+4° to +9°</span></li><li><span>Eye shape</span><span>W ÷ H</span></li><li><span>Eye separation</span><span>0.44–0.48</span></li><li><span>Rule of fifths</span><span>5 eye-widths</span></li><li><span>Brow height &amp; tilt</span><span>reference</span></li></ul></article>
+      <article class="group rv" style="--c:var(--mid)"><span class="dot"></span><h3>Midface &amp; nose</h3><p>How compact your central face is and how the nose and mouth balance it.</p>
+        <ul><li><span>Midface ratio</span><span>≈ 1.0</span></li><li><span>FWHR</span><span>width ÷ height</span></li><li><span>Nose ÷ eye gap</span><span>≈ 1.0</span></li><li><span>Nasal index</span><span>W ÷ L</span></li><li><span>Mouth ÷ nose</span><span>≈ 1.5</span></li></ul></article>
+      <article class="group rv" style="--c:var(--low)"><span class="dot"></span><h3>Lower face &amp; jaw</h3><p>Jaw width and angle, chin height and the balance of lips and philtrum.</p>
+        <ul><li><span>Jaw ÷ cheekbones</span><span>width</span></li><li><span>Jaw frontal angle</span><span>degrees</span></li><li><span>Chin ÷ philtrum</span><span>1.9–2.5</span></li><li><span>Lower-third split</span><span>33 : 67</span></li><li><span>Lip ratio</span><span>≈ 1.6</span></li></ul></article>
+      <article class="group rv" style="--c:var(--prop)"><span class="dot"></span><h3>Proportions</h3><p>Overall balance, face shape and how closely the two halves of your face mirror each other.</p>
+        <ul><li><span>Facial thirds</span><span>⅓ · ⅓ · ⅓</span></li><li><span>Facial index</span><span>H ÷ W</span></li><li><span>Face shape</span><span>6 types</span></li><li><span>Symmetry</span><span>% deviation</span></li><li><span>Raw distances</span><span>mm</span></li></ul></article>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap split rev">
+    <figure class="media rv" data-src="assets/eye.jpg" style="margin:0;aspect-ratio:5/4">
+      <div class="photo"></div>
+      <canvas class="fallback" data-mesh="eye"></canvas>
+      <div class="callout" style="right:16px;top:16px"><span>Canthal tilt</span><b style="color:var(--eyes)">+5.1°</b></div>
+      <figcaption><span>INNER → OUTER CORNER</span><span>VS PUPIL LINE</span></figcaption>
+    </figure>
+    <div class="rv">
+      <span class="eyebrow">Precision</span>
+      <h2>Measured in degrees and millimetres, <em>not vibes.</em></h2>
+      <ol class="points">
+        <li><span class="n">3D</span><div><h4>Pose-corrected</h4><p>Your head is rarely perfectly straight. FaceMetric rotates the landmark mesh to face the camera before measuring, and warns you when a photo is too far off to trust.</p></div></li>
+        <li><span class="n">mm</span><div><h4>Real-world scale</h4><p>The human iris is close to 11.7 mm across in almost every adult, so we use it as a ruler to turn pixels into millimetres, typically within about 10%.</p></div></li>
+        <li><span class="n">♂♀</span><div><h4>Sex-specific ideals</h4><p>Several targets differ for men and women, such as jaw width, FWHR and eye shape. Switch between male and female reference ranges at any time.</p></div></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="sec dark" id="report">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div><span class="eyebrow">Your report</span><h2>Every number, <em>explained.</em></h2></div>
+      <p>A harmony score and rating, your strongest and weakest ratios, each measurement on a scale with its ideal range, and advice you can actually act on.</p>
+    </div>
+    <div class="report rv" id="reportDemo">
+      <div class="rcard">
+        <div class="rsum">
+          <div class="ring"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" id="demoRing" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg><div class="in"><b>8.1</b><span>out of 10</span></div></div>
+          <div><div class="tier">Very high harmony</div><div class="harm">Harmony score <b class="num" style="color:var(--ntext)">90</b>/100 across 17 scored ratios</div>
+            <div class="tags"><span>Face shape <b>Oval</b></span><span>Canthal tilt <b>Positive</b></span><span>Eyes <b>Almond</b></span><span>Midface <b>Balanced</b></span></div></div>
+        </div>
+        <div class="gbars">
+          <div class="gbar" style="--c:var(--eyes)"><span>Eyes</span><div class="tr"><i data-w="93"></i></div><b>93</b></div>
+          <div class="gbar" style="--c:var(--mid)"><span>Midface &amp; nose</span><div class="tr"><i data-w="84"></i></div><b>84</b></div>
+          <div class="gbar" style="--c:var(--low)"><span>Lower face &amp; jaw</span><div class="tr"><i data-w="86"></i></div><b>86</b></div>
+          <div class="gbar" style="--c:var(--prop)"><span>Proportions &amp; symmetry</span><div class="tr"><i data-w="100"></i></div><b>100</b></div>
+        </div>
       </div>
-      <p class="hint">Hover or tap a measurement to see it on the photo. Click to pin it.</p>
+      <div class="rmetrics">
+        <div class="rm" style="--c:var(--eyes)"><header><h4>Canthal tilt</h4><span class="v">+3.6°</span></header><div class="sub">L +5.1° · R +2.1°</div>
+          <div class="rbar"><i class="z" style="left:38%;width:24%"></i><i class="m" style="left:42%"></i></div><div class="row"><span class="pill ok">Ideal</span><span>ideal +4° to +9° · <b class="num" style="color:var(--ntext)">99</b>/100</span></div></div>
+        <div class="rm" style="--c:var(--mid)"><header><h4>Midface ratio</h4><span class="v">0.98</span></header><div class="sub">IPD 64 mm ÷ height 65 mm</div>
+          <div class="rbar"><i class="z" style="left:40%;width:20%"></i><i class="m" style="left:47%"></i></div><div class="row"><span class="pill ok">Ideal</span><span>ideal 0.97–1.07 · <b class="num" style="color:var(--ntext)">100</b>/100</span></div></div>
+        <div class="rtip"><span>Jaw · from jaw ÷ cheekbone width</span><h4>Jaw narrow relative to cheekbones</h4><p>Definition here follows body fat and posture more than anything else. Keep ears over shoulders, and keep facial hair fuller at the jaw corners to add width.</p></div>
+      </div>
     </div>
-  </section>
+    <p class="sample-note">Sample values from a test scan. Your report is generated from your own photo.</p>
+  </div>
+</section>
 
-  <section id="results">
-    <div class="placeholder">
-      <h2>What gets measured</h2>
-      <dl>
-        <div><dt>Eyes</dt><dd>Canthal tilt, eye shape (width to height), eye spacing, intercanthal balance, brow position and brow tilt.</dd></div>
-        <div><dt>Midface and nose</dt><dd>Midface ratio, facial width-to-height (FWHR), nose width against eye spacing and mouth, nasal index.</dd></div>
-        <div><dt>Lower face and jaw</dt><dd>Jaw-to-cheekbone width, jaw frontal angle, chin-to-philtrum ratio, lower-third split, lip ratio.</dd></div>
-        <div><dt>Proportions and symmetry</dt><dd>Facial thirds, facial index, face shape, left–right symmetry, plus every raw distance in pixels and estimated millimetres.</dd></div>
-        <div><dt>Rating and tips</dt><dd>A harmony score out of 100, a rating out of 10, your strongest and weakest ratios, and practical advice aimed at the ones that scored lowest.</dd></div>
-      </dl>
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div><span class="eyebrow">For everyone</span><h2>Reference ranges for <em>men and women.</em></h2></div>
+      <p>Ideal ranges come from classical facial canons, facial-aesthetics literature and community conventions. They are averages of preferences, not laws, and they vary across ethnic backgrounds, so FaceMetric shows you where you sit rather than telling you who to be.</p>
     </div>
-  </section>
+    <div class="duo">
+      <figure class="media rv" data-src="assets/portrait-m.jpg" style="margin:0"><div class="photo"></div><canvas class="fallback" data-mesh></canvas><span class="label">Male reference ranges</span><figcaption><span>JAW ÷ CHEEKBONES 0.83–0.93</span><span>FWHR 1.80–2.10</span></figcaption></figure>
+      <figure class="media rv" data-src="assets/portrait-f.jpg" style="margin:0"><div class="photo"></div><canvas class="fallback" data-mesh></canvas><span class="label">Female reference ranges</span><figcaption><span>JAW ÷ CHEEKBONES 0.76–0.86</span><span>FWHR 1.72–2.00</span></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="sec dark">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div><span class="eyebrow">Privacy</span><h2>Your photo <em>never leaves your device.</em></h2></div>
+      <p>Most face-rating apps upload your selfie to their servers. FaceMetric runs the whole analysis inside your browser, so there is nothing of yours to store, sell or leak.</p>
+    </div>
+    <div class="privacy">
+      <div class="pcard rv"><div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c9ff4a" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div><h3>On-device analysis</h3><p>The landmark model is downloaded to your browser and runs there. Your image is never sent anywhere.</p></div>
+      <div class="pcard rv"><div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c9ff4a" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></div><h3>No account needed</h3><p>No sign-up, no email, no profile. Close the tab and your scan is gone unless you choose to keep it.</p></div>
+      <div class="pcard rv"><div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c9ff4a" stroke-width="2"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div><h3>You control sharing</h3><p>Share cards are made on your device, and you can share your numbers with only your face mesh, without the photo.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="pricing">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div><span class="eyebrow">Pricing</span><h2>Start free. <em>Go deeper once.</em></h2></div>
+      <p>The core scan is free forever. Pro is a single payment, not a subscription.</p>
+    </div>
+    <div class="plans">
+      <div class="plan rv"><h3>Free</h3><div class="price">$0</div><p class="desc">Everything you need to see where you stand.</p>
+        <ul><li>Harmony score and rating out of 10</li><li>Landmark overlay on your photo</li><li>6 headline measurements, including canthal tilt and midface</li><li>Strongest and weakest ratios</li><li>General improvement tips</li><li>Shareable result card</li></ul>
+        <a class="btn line" href="app/">Start free scan</a></div>
+      <div class="plan pro rv" id="proPlan"><span class="badge" id="proBadge">Launch offer</span><h3>Pro</h3><div class="price" id="proPrice">$4.99<small>one-time</small></div><p class="desc" id="proDesc">The complete analysis, yours to keep.</p>
+        <ul><li>All 19 measurements, drawn and explained</li><li>Personalised tips for your weakest ratios</li><li>23 raw measurements in millimetres</li><li>PDF report to save or print</li><li>Progress tracking across scans</li><li>Male and female reference ranges</li></ul>
+        <a class="btn lime" id="proCta" href="app/?unlock">Get Pro <span class="arrow">→</span></a></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="faq" style="padding-top:20px">
+  <div class="wrap">
+    <div class="sec-head rv"><div><span class="eyebrow">FAQ</span><h2>Questions, <em>answered.</em></h2></div></div>
+    <div class="faq rv">
+      <details><summary>How accurate are the measurements?</summary><p>Landmark positions are typically accurate to a few pixels on a sharp, front-on photo, and angles are corrected for head pose. The biggest errors come from the photo itself: a close phone lens widens the nose and narrows the jaw, a smile changes the mouth and eyes, and a tilted head skews the thirds. Follow the photo tips and compare scans taken the same way.</p></details>
+      <details><summary>Is the rating a measure of attractiveness?</summary><p>No. It measures how closely the geometry of one photo matches commonly cited proportions. Attractiveness also depends on skin, hair, expression, style, voice and how you carry yourself, none of which a ratio can see. Treat the number as a starting point, not a verdict.</p></details>
+      <details><summary>Do you store my photo?</summary><p>No. The analysis runs entirely in your browser and the photo is never uploaded. Pro progress tracking saves your numbers and a small thumbnail in your own browser only, and you can clear it at any time.</p></details>
+      <details><summary>What makes a good photo?</summary><p>Face the lens straight on with a neutral expression and closed lips, keep hair off your forehead and jaw, use soft even light such as a window in front of you, and shoot from about 1.5 m away with the camera at eye level, zooming in if needed.</p></details>
+      <details><summary>How does Pro work?</summary><p>Pro is a one-time purchase. After checkout you receive a license key by email; paste it into the app to unlock everything on that device. Payments are handled by Lemon Squeezy.</p></details>
+      <details><summary>Who is FaceMetric for?</summary><p>Adults curious about facial proportions, grooming and photography. It is not a medical tool and should not be used to decide on surgery. If thoughts about your appearance are causing you distress, talking to a doctor or counsellor helps more than any measurement.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="sec dark final">
+  <div class="wrap rv">
+    <span class="eyebrow">Ready when you are</span>
+    <h2>See your proportions <em>in thirty seconds.</em></h2>
+    <p>Free, private and running in your browser. No account, no upload.</p>
+    <a class="btn lime" href="app/">Start your free scan <span class="arrow">→</span></a>
+  </div>
+</section>
 </main>
+
+<footer>
+  <div class="wrap">
+    <div><a class="logo" href="./"><i></i>FACEMETRIC</a><p style="margin-top:10px;max-width:30em">Facial proportion analysis from a single photo, private by design.</p></div>
+    <nav aria-label="Footer"><a href="app/">Start scan</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="https://github.com/Berglundx/facemetric">GitHub</a></nav>
+    <p class="legal">FaceMetric is for adults (18+) and for information and entertainment only. It is not a medical device and does not give medical advice. Ideal ranges reflect published averages and community conventions, not objective standards of beauty. Portraits on this page are AI-generated and do not depict real people.</p>
+  </div>
+</footer>
 
 <script>
 "use strict";
-// Local copies in ./vendor are used when present (no internet needed); otherwise the files come from a CDN.
-const CDNS = ['./vendor', 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14', 'https://unpkg.com/@mediapipe/tasks-vision@0.10.14'];
-const LOCAL_MODEL = './vendor/face_landmarker.task';
-const MODEL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
-const IRIS_MM = 11.7; // human iris diameter is remarkably constant, used to estimate real-world scale
+/* Pro card: keep this in step with PAY.checkoutUrl in app/index.html. While false, Pro features are free. */
+const PRO_LIVE = false;
+if (!PRO_LIVE) {
+  document.getElementById('proPrice').innerHTML = 'Free<s>$4.99</s>';
+  document.getElementById('proDesc').textContent = 'Every Pro feature is free while FaceMetric is in launch.';
+  document.getElementById('proCta').href = 'app/';
+  document.getElementById('proCta').firstChild.textContent = 'Try Pro free ';
+} else document.getElementById('proBadge').remove();
 
-const $ = s => document.querySelector(s);
-const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const GROUPS = {
-  eyes:{name:'Eyes', color:'#5fe3ff'},
-  mid:{name:'Midface & nose', color:'#ffc24d'},
-  low:{name:'Lower face & jaw', color:'#ff7fb5'},
-  prop:{name:'Proportions & symmetry', color:'#b7a0ff'},
-};
-const OVERVIEW = ['canthalTilt','thirds','jawAngle','midface'];
-const state = { sex:'m', layer:'overview', focus:null, hover:null, g:null, metrics:null, extra:null };
-let landmarker = null, TESS = null, modelPromise = null, stream = null;
+/* Landmark template from a sample scan (x, y on a 0–1000 scale). */
+const PTS = "495,830 505,661 503,709 466,511 504,615 504,553 503,405 206,395 501,297 502,238 504,0 494,846 494,860 494,874 493,875 492,896 492,920 491,945 494,986 505,685 458,686 27,212 321,426 279,433 237,433 185,411 357,416 253,300 305,305 207,312 178,332 145,441 336,1062 191,384 15,411 92,413 287,620 439,818 443,857 388,827 353,841 401,856 367,860 295,906 467,660 462,614 119,304 374,502 364,643 363,618 161,614 464,558 224,252 162,270 68,131 415,291 349,327 265,867 72,852 394,671 429,686 305,869 316,867 137,241 363,662 307,257 299,215 247,23 102,183 275,115 91,285 58,248 440,839 395,843 360,849 405,680 311,868 330,877 322,868 415,656 373,867 407,866 448,870 435,982 434,939 437,914 441,891 447,871 373,867 363,876 354,888 347,903 318,789 18,617 505,701 348,868 339,873 443,704 379,691 436,696 331,529 260,561 356,639 138,66 172,137 207,214 333,936 402,231 382,113 365,2 204,427 99,472 380,405 137,356 404,474 389,628 54,498 130,501 186,516 269,508 329,488 373,468 461,416 67,596 102,353 481,683 379,549 0,407 407,444 353,644 164,387 389,597 40,731 379,391 425,573 153,965 154,1020 31,609 109,899 34,323 324,1117 486,699 340,583 55,420 244,408 279,408 323,886 81,691 402,1183 268,1125 213,1083 503,115 495,1190 313,402 346,396 369,394 70,343 338,358 302,343 267,341 234,350 213,362 6,301 222,402 500,751 359,762 395,663 439,749 502,348 205,1027 259,1075 402,1141 110,948 366,378 432,489 494,1151 330,1159 51,713 407,869 397,883 390,901 384,925 379,964 341,863 333,859 326,855 285,825 132,714 432,443 411,359 384,363 349,868 125,830 449,355 356,1011 504,503 463,465 502,456 403,560 493,1098 494,1040 424,1033 256,929 316,679 301,977 219,675 276,728 182,750 410,1090 378,584 219,970 275,1024 222,874 92,772 171,881 74,811 240,789 406,519 402,647 376,658 423,619 378,319 306,289 242,284 189,296 154,320 133,399 16,508 171,458 215,470 272,467 326,456 367,440 395,427 7,510 378,670 433,531 434,651 455,675 432,659 391,685 465,680 470,693 394,393 417,403 431,410 201,373 162,356 540,511 787,387 551,687 970,217 673,423 713,428 755,428 807,405 637,414 744,299 693,305 788,310 815,328 846,436 653,1065 802,375 982,416 901,411 712,621 551,820 544,859 601,832 637,848 586,861 621,866 694,911 541,660 546,616 875,302 626,502 643,643 644,619 834,615 543,558 774,254 834,271 931,137 587,293 649,326 727,872 934,858 614,671 580,687 686,879 676,878 858,243 646,662 693,260 702,219 759,26 895,186 729,118 901,285 938,251 548,841 593,848 629,857 605,680 683,878 660,887 671,878 594,656 614,873 580,871 540,872 551,982 549,941 547,917 544,893 539,874 615,874 624,883 633,896 640,911 677,792 988,625 642,876 650,882 565,705 629,692 572,697 669,529 737,562 652,640 865,71 829,140 791,217 654,939 601,234 624,115 643,4 788,420 893,471 617,405 855,353 597,474 618,628 941,501 862,500 807,516 726,507 668,487 624,466 543,416 928,599 890,351 528,683 625,549 1000,414 593,443 654,644 828,380 617,597 968,738 617,391 580,573 844,972 846,1029 970,614 891,905 963,326 667,1120 524,699 663,584 938,419 747,400 714,402 668,894 917,694 587,1185 725,1132 783,1092 678,398 648,394 627,393 924,343 656,357 692,341 729,338 760,344 781,355 991,305 770,395 640,764 613,663 562,751 788,1033 733,1082 586,1143 892,956 630,377 570,490 661,1164 952,718 581,873 588,888 596,908 600,929 608,965 650,872 657,867 664,864 708,830 864,717 569,442 588,359 613,362 641,876 870,835 552,356 632,1013 542,465 600,559 563,1034 735,933 687,681 688,979 777,676 723,730 811,752 578,1091 627,584 771,975 716,1028 769,877 906,776 822,887 929,816 752,792 596,518 605,646 631,658 584,619 622,319 693,290 755,284 806,296 839,317 859,395 981,513 821,455 778,467 721,465 668,453 629,439 601,427 997,517 630,670 571,531 574,651 553,675 575,660 618,686 543,680 540,695 602,393 581,403 569,410 793,365 831,352 272,374 315,373 271,335 229,374 272,414 723,370 765,369 722,331 680,370 722,408"
+  .split(' ').map(s => s.split(',').map(Number));
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let TESS = null;
+// The mesh edge list ships with the face-landmark library; points alone are drawn if it cannot load.
+const tessReady = import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs')
+  .then(v => { TESS = v.FaceLandmarker.FACE_LANDMARKS_TESSELATION; }).catch(() => {});
 
-/* ---------- model ---------- */
-function loadModel(){
-  if (modelPromise) return modelPromise;
-  const st = $('#modelStatus');
-  st.textContent = 'loading face model'; st.className = 'status'; st.onclick = null; st.style.cursor = '';
-  let stage = 'the detection library';
-  modelPromise = (async () => {
-    // Try each CDN in turn, so one blocked or unreachable host does not stop the app.
-    let vision = null, base = null, last = null;
-    for (const cdn of CDNS) { try { vision = await import(cdn + '/vision_bundle.mjs'); base = cdn; break; } catch (e) { last = e; } }
-    if (!vision) throw last || new Error('import failed');
-    stage = 'the detection runtime';
-    const fileset = await vision.FilesetResolver.forVisionTasks(base + '/wasm');
-    stage = 'the face model file';
-    const hasLocal = await fetch(LOCAL_MODEL, {method:'HEAD'}).then(r => r.ok, () => false);
-    landmarker = await vision.FaceLandmarker.createFromOptions(fileset, {
-      baseOptions:{ modelAssetPath: hasLocal ? LOCAL_MODEL : MODEL, delegate:'CPU' },
-      runningMode:'IMAGE', numFaces:1,
-      outputFaceBlendshapes:true, outputFacialTransformationMatrixes:true,
-    });
-    TESS = vision.FaceLandmarker.FACE_LANDMARKS_TESSELATION;
-    st.textContent = base === CDNS[0] && hasLocal ? 'model ready · offline' : 'model ready'; st.className = 'status ready';
-    if (!$('#err').hidden && $('#err').dataset.kind === 'model') showErr('');
-  })().catch(e => {
-    modelPromise = null;
-    console.error('Face model load failed at', stage, e);
-    st.textContent = 'model failed · retry'; st.className = 'status err'; st.style.cursor = 'pointer';
-    st.onclick = () => loadModel().catch(()=>{});
-    const web = /^https?:$/.test(location.protocol);
-    const why = !navigator.onLine ? 'This device looks offline.'
-      : web ? 'A firewall, ad blocker or network filter may be blocking cdn.jsdelivr.net, unpkg.com or storage.googleapis.com.'
-      : 'This page was opened as a file, and file previews block the model download. Open it at a http://localhost address instead: run "Start FaceMetric.bat" from the app folder, or use the localhost tab in the Browser pane.';
-    const err = new Error(`Could not load ${stage} (${String(e && e.message || e).slice(0,140)}). ${why} Click "model failed · retry" at the top right to try again.`);
-    showErr(err.message); $('#err').dataset.kind = 'model';
-    throw err;
-  });
-  return modelPromise;
+function fitCanvas(cv){
+  const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
+  cv.width = Math.round(r.width*d); cv.height = Math.round(r.height*d);
+  return { w:cv.width, h:cv.height, d };
 }
+// Map template points into a box: face width = fw px, centred at (cx, cy).
+function placer(cx, cy, fw){ const s = fw/1000; return ([x,y]) => [cx + (x-500)*s, cy + (y-600)*s]; }
 
-/* ---------- maths ---------- */
-const dist = (a,b) => Math.hypot(a.x-b.x, a.y-b.y);
-const mid = (a,b) => ({x:(a.x+b.x)/2, y:(a.y+b.y)/2});
-const deg = r => r*180/Math.PI;
-const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
-const f1 = v => v.toFixed(1), f2 = v => v.toFixed(2);
-const sdeg = v => (v>=0?'+':'−') + Math.abs(v).toFixed(1) + '°';
-const pct = v => (v*100).toFixed(1) + '%';
-function scoreRange(v, lo, hi, tol){ const d = v<lo ? lo-v : v>hi ? v-hi : 0; return 100*Math.exp(-0.5*(d/tol)**2); }
-function intersect(p1,p2,p3,p4){
-  const d = (p1.x-p2.x)*(p3.y-p4.y) - (p1.y-p2.y)*(p3.x-p4.x);
-  if (Math.abs(d) < 1e-6) return null;
-  const a = p1.x*p2.y - p1.y*p2.x, b = p3.x*p4.y - p3.y*p4.x;
-  return { x:(a*(p3.x-p4.x) - (p1.x-p2.x)*b)/d, y:(a*(p3.y-p4.y) - (p1.y-p2.y)*b)/d };
+function drawMesh(ctx, P, alpha, color='#c9ff4a', lw=1){
+  ctx.save(); ctx.strokeStyle = color; ctx.globalAlpha = alpha; ctx.lineWidth = lw; ctx.beginPath();
+  if (TESS) for (const c of TESS){ const a = P[c.start], b = P[c.end]; if (a && b){ ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); } }
+  ctx.stroke(); ctx.restore();
 }
-
-/* ---------- geometry from landmarks ---------- */
-function buildGeometry(P, res, photoCtx){
-  // Which iris belongs to which eye is decided by proximity rather than by index convention.
-  const cA = mid(P[33],P[133]);
-  let pupR = P[468], pupL = P[473], irR = [469,470,471,472], irL = [474,475,476,477];
-  if (dist(P[473],cA) < dist(P[468],cA)) { pupR = P[473]; pupL = P[468]; [irR,irL] = [irL,irR]; }
-
-  // Face axes in image space (x right, y down, z away from camera), taken from the head-pose matrix.
-  // Everything is measured in this "frontalised" frame, so head roll, yaw and pitch are corrected for.
-  const nrm = v => { const l = Math.hypot(v.x,v.y,v.z)||1; return {x:v.x/l,y:v.y/l,z:v.z/l}; };
-  const M = res.facialTransformationMatrixes?.[0]?.data;
-  let ex, ey, ed;
-  if (M) { ex = nrm({x:M[0],y:-M[1],z:-M[2]}); ey = nrm({x:-M[4],y:M[5],z:M[6]}); ed = nrm({x:-M[8],y:M[9],z:M[10]}); }
-  else {
-    ex = nrm({x:P[263].x-P[33].x, y:P[263].y-P[33].y, z:P[263].z-P[33].z});
-    const v = {x:P[152].x-P[10].x, y:P[152].y-P[10].y, z:P[152].z-P[10].z}, kk = v.x*ex.x+v.y*ex.y+v.z*ex.z;
-    ey = nrm({x:v.x-kk*ex.x, y:v.y-kk*ex.y, z:v.z-kk*ex.z});
-    ed = {x:ex.y*ey.z-ex.z*ey.y, y:ex.z*ey.x-ex.x*ey.z, z:ex.x*ey.y-ex.y*ey.x};
-  }
-  const c0 = {x:(pupR.x+pupL.x)/2, y:(pupR.y+pupL.y)/2, z:(pupR.z+pupL.z)/2};
-  const front = p => { const dx=p.x-c0.x, dy=p.y-c0.y, dz=p.z-c0.z; return {x:dx*ex.x+dy*ex.y+dz*ex.z, y:dx*ey.x+dy*ey.y+dz*ey.z, z:dx*ed.x+dy*ed.y+dz*ed.z}; };
-  const Q = P.map(front);
-  // Back to photo pixels. Constructed points have no depth, so they borrow it from the nearest landmark.
-  const depthAt = q => { let b = 0, bd = Infinity; for (let i=0;i<Q.length;i++){ const d=(Q[i].x-q.x)**2+(Q[i].y-q.y)**2; if (d<bd){bd=d;b=i;} } return Q[b].z; };
-  const toImg = q => { const z = q.z ?? depthAt(q); return {x:c0.x+q.x*ex.x+q.y*ey.x+z*ed.x, y:c0.y+q.x*ex.y+q.y*ey.y+z*ed.y}; };
-  const X = i => Q[i].x, Y = i => Q[i].y;
-  const g = { P, Q, toImg, X, Y, roll:deg(Math.atan2(ex.y,ex.x)) };
-
-  g.pupR = front(pupR); g.pupL = front(pupL);
-  g.pupilY = (g.pupR.y+g.pupL.y)/2;
-  g.ipd = Math.abs(g.pupL.x-g.pupR.x);
-  const irisD = idx => (dist(P[idx[0]],P[idx[2]]) + dist(P[idx[1]],P[idx[3]]))/2;
-  g.irisPx = (irisD(irR)+irisD(irL))/2;
-  g.mmPerPx = IRIS_MM / g.irisPx;
-
-  const eye = (inn,out,pairs) => {
-    const e = { inn:Q[inn], out:Q[out] };
-    e.side = Math.sign(e.out.x-e.inn.x) || 1;
-    e.w = dist(e.inn,e.out);
-    let best = pairs[0];
-    for (const pr of pairs) if (dist(Q[pr[0]],Q[pr[1]]) > dist(Q[best[0]],Q[best[1]])) best = pr;
-    e.top = Q[best[0]]; e.bot = Q[best[1]]; e.h = dist(e.top,e.bot);
-    e.tilt = deg(Math.atan2(e.inn.y-e.out.y, Math.abs(e.out.x-e.inn.x)));
-    e.aspect = e.w/e.h;
-    return e;
-  };
-  g.eyeR = eye(133,33,[[159,145],[158,153],[160,144]]);
-  g.eyeL = eye(362,263,[[386,374],[385,380],[387,373]]);
-  g.tilt = (g.eyeR.tilt+g.eyeL.tilt)/2;
-  g.eyeW = (g.eyeR.w+g.eyeL.w)/2;
-  g.eyeAspect = (g.eyeR.aspect+g.eyeL.aspect)/2;
-  g.icd = Math.abs(X(362)-X(133));
-
-  g.faceW = Math.abs(X(454)-X(234));
-  g.cheekY = (Y(234)+Y(454))/2;
-  g.jawW = Math.abs(X(397)-X(172));
-  g.foreW = Math.abs(X(251)-X(21));
-  g.noseA = Q[48]; g.noseB = Q[278];
-  g.noseW = Math.abs(X(278)-X(48));
-  g.noseY = (Y(48)+Y(278))/2;
-  g.mouthW = Math.abs(X(291)-X(61));
-  g.mouthY = (Y(61)+Y(291))/2;
-
-  g.yTop = Y(10); g.yBrow = Y(9); g.yNasion = Y(168); g.ySn = Y(2); g.yLipTop = Y(0);
-  g.yStom = (Y(13)+Y(14))/2; g.yLipBot = Y(17); g.yMenton = Y(152);
-  g.cx = (X(133)+X(362)+X(33)+X(263))/4;   // facial midline from the eyes
-  g.midT = g.ySn-g.yBrow; g.lowT = g.yMenton-g.ySn;
-  // Hairline: the landmark mesh stops mid-forehead, so look for where forehead skin ends in the photo.
-  const fy = Math.hypot(ey.x,ey.y) || 1;
-  const hair = photoCtx ? findHairline(photoCtx, P, {x:-ey.x/fy, y:-ey.y/fy}, dist(P[234],P[454])) : null;
-  g.hairFound = hair != null;
-  g.yHair = g.yTop - (hair != null ? hair/fy : 0.2*(g.yMenton-g.yTop));
-  g.hairPt = {x:X(10), y:g.yHair, z:Q[10].z};
-  g.up = g.yBrow-g.yHair;
-  g.faceH = g.yMenton-g.yHair;
-  g.nasionMenton = g.yMenton-g.yNasion;
-  g.midfaceH = g.yLipTop-g.pupilY;
-  g.fwhrH = g.yLipTop-g.yBrow;
-  g.noseH = g.ySn-g.yNasion;
-  g.philtrum = g.yLipTop-g.ySn;
-  g.chinH = g.yMenton-g.yLipBot;
-  g.upLip = Y(13)-Y(0); g.loLip = Y(17)-Y(14);
-  g.lipGap = Y(14)-Y(13);
-
-  // brows: lower-edge midpoint to upper lid, and head-to-arch slope
-  const brow = (head, arch, lowMid, e) => {
-    const h = mid(Q[head[0]],Q[head[1]]), a = mid(Q[arch[0]],Q[arch[1]]), l = mid(Q[lowMid[0]],Q[lowMid[1]]);
-    return { head:h, arch:a, low:l, gap:e.top.y-l.y, tilt:deg(Math.atan2(h.y-a.y, Math.abs(a.x-h.x))) };
-  };
-  g.browR = brow([107,55],[63,53],[52,65],g.eyeR);
-  g.browL = brow([336,285],[293,283],[282,295],g.eyeL);
-  g.browGap = (g.browR.gap+g.browL.gap)/2;
-  g.browTilt = (g.browR.tilt+g.browL.tilt)/2;
-
-  // jaw frontal angle: angle between the two lower-jaw borders
-  g.jaw = { gR:Q[172], cR:Q[176], gL:Q[397], cL:Q[400] };
-  const d1 = {x:g.jaw.cR.x-g.jaw.gR.x, y:g.jaw.cR.y-g.jaw.gR.y}, d2 = {x:g.jaw.cL.x-g.jaw.gL.x, y:g.jaw.cL.y-g.jaw.gL.y};
-  g.jawAngle = deg(Math.acos(clamp((d1.x*d2.x+d1.y*d2.y)/(Math.hypot(d1.x,d1.y)*Math.hypot(d2.x,d2.y)),-1,1)));
-  g.jawApex = intersect(g.jaw.gR,g.jaw.cR,g.jaw.gL,g.jaw.cL);
-
-  // symmetry: how far each left/right pair is from being a mirror image about the midline
-  const pairs = [[33,263],[133,362],[159,386],[145,374],[70,300],[105,334],[107,336],[129,358],[61,291],[234,454],[132,361],[172,397],[150,379],[21,251]];
-  const mids = [168,1,2,0,17,152];
-  const devs = [];
-  g.symPairs = pairs.map(([a,b]) => { const m = mid(Q[a],Q[b]); devs.push(Math.hypot(m.x-g.cx, (Q[a].y-Q[b].y)/2)/g.faceW); return {a:Q[a], b:Q[b], m}; });
-  g.symMids = mids.map(i => { devs.push(Math.abs(X(i)-g.cx)/g.faceW); return Q[i]; });
-  g.asym = 100*devs.reduce((s,v)=>s+v,0)/devs.length;
-
-  // head pose from the transformation matrix (column-major), small-angle read-out
-  g.pose = M ? { yaw:deg(Math.asin(clamp(M[8],-1,1))), pitch:deg(Math.asin(clamp(-M[9],-1,1))) } : null;
-  const bs = {}; for (const c2 of (res.faceBlendshapes?.[0]?.categories || [])) bs[c2.categoryName] = c2.score;
-  g.bs = bs;
-  return g;
-}
-
-// Walk up the forehead from the top mesh landmark until the pixels stop looking like forehead skin.
-// Returns the distance in photo pixels, or null when no clear edge is found (bald, fringe, blown-out light).
-function findHairline(ctx, P, up, faceWpx){
-  const W = ctx.canvas.width, H = ctx.canvas.height;
-  let data; try { data = ctx.getImageData(0,0,W,H).data; } catch { return null; }
-  const px = (x,y) => { x=Math.round(x); y=Math.round(y); if (x<0||y<0||x>=W||y>=H) return null; const i=(y*W+x)*4; return [data[i],data[i+1],data[i+2]]; };
-  const side = {x:-up.y, y:up.x}, half = faceWpx*.07;
-  const strip = (cx,cy) => { let r=0,g2=0,b=0,n=0; for (let s=-3;s<=3;s++){ const c=px(cx+side.x*half*s/3, cy+side.y*half*s/3); if(!c) return null; r+=c[0];g2+=c[1];b+=c[2];n++; } return [r/n,g2/n,b/n]; };
-  // skin reference: the patch of forehead between the brow landmark and the top landmark
-  const a = P[10], b9 = P[9]; const ref=[0,0,0]; const samples=[];
-  for (let t=.15;t<=.85;t+=.1){ const c=strip(a.x+(b9.x-a.x)*t, a.y+(b9.y-a.y)*t); if (c) samples.push(c); }
-  if (samples.length < 3) return null;
-  for (const c of samples) for (let i=0;i<3;i++) ref[i]+=c[i]/samples.length;
-  const dref = c => Math.hypot(c[0]-ref[0],c[1]-ref[1],c[2]-ref[2]);
-  const spread = Math.max(...samples.map(dref));
-  const th = Math.max(34, spread*2.2), need = Math.max(5, faceWpx*.035), maxT = faceWpx*.62;
-  let run = 0;
-  for (let t=1; t<maxT; t++){
-    const c = strip(a.x+up.x*t, a.y+up.y*t); if (!c) return null;
-    if (dref(c) > th) { if (++run >= need) { const edge = t-run+1; return edge < faceWpx*.03 ? null : edge; } }
-    else run = 0;
-  }
-  return null;
-}
-
-function faceShape(g){
-  const L = g.faceH/g.faceW, j = g.jawW/g.faceW, f = g.foreW/g.faceW;
-  if (L >= 1.43) return 'Oblong';
-  if (L < 1.27) return j >= 0.84 ? 'Square' : 'Round';
-  if (j >= 0.86) return 'Square';
-  if (f - j >= 0.17) return 'Heart';
-  if (f < 0.88 && j < 0.78) return 'Diamond';
-  return 'Oval';
-}
-
-/* ---------- metric definitions ---------- */
-function buildMetrics(g, sex){
-  const s = (m,f) => sex === 'm' ? m : f;
-  const mm = px => Math.round(px*g.mmPerPx);
-  const fwL = Math.min(g.X(234),g.X(454)), fwR = Math.max(g.X(234),g.X(454));
-  const pad = g.faceW*0.06;
-  const M = [];
-  const add = o => M.push(o);
-
-  add({ id:'canthalTilt', group:'eyes', name:'Canthal tilt', value:g.tilt, fmt:sdeg(g.tilt),
-    sub:`L ${sdeg(g.eyeL.tilt)} · R ${sdeg(g.eyeR.tilt)}`, ideal:s([4,9],[5,10]), tol:3.5, weight:1.2, idealText:s('+4° to +9°','+5° to +10°'),
-    explain:'The angle of the line from the inner eye corner to the outer corner, against the horizontal. Positive means the outer corner sits higher. A mild positive tilt is the most cited "ideal"; flat or negative tilt reads as tired or downturned.',
-    draw(p){ for (const e of [g.eyeR,g.eyeL]){
-      const ux=(e.out.x-e.inn.x)/e.w, uy=(e.out.y-e.inn.y)/e.w;
-      const A={x:e.inn.x-ux*e.w*.25,y:e.inn.y-uy*e.w*.25,z:e.inn.z}, B={x:e.out.x+ux*e.w*.7,y:e.out.y+uy*e.w*.7,z:e.out.z};
-      p.line({x:e.inn.x-e.side*e.w*.25,y:e.inn.y,z:e.inn.z},{x:e.out.x+e.side*e.w*.7,y:e.inn.y,z:e.out.z},{dash:true,alpha:.75});
-      p.line(A,B,{w:2}); p.dot(e.inn); p.dot(e.out);
-      p.label(B, sdeg(e.tilt), {ax:e.side<0?'r':'l', dx:e.side*6, dy:-8});
-    } } });
-
-  add({ id:'eyeAspect', group:'eyes', name:'Eye shape (width ÷ height)', value:g.eyeAspect, fmt:f2(g.eyeAspect),
-    sub:`L ${f2(g.eyeL.aspect)} · R ${f2(g.eyeR.aspect)}`, ideal:s([2.9,3.6],[2.6,3.2]), tol:.4, weight:.8, idealText:s('2.9 – 3.6','2.6 – 3.2'),
-    explain:'Width of the eye opening divided by its height. Higher means longer, narrower, more hooded "hunter" eyes; lower means rounder, more open eyes. Changes a lot with expression, so keep a relaxed gaze.',
-    draw(p){ for (const e of [g.eyeR,g.eyeL]){ p.line(e.inn,e.out,{w:2}); p.line(e.top,e.bot,{w:2}); p.dot(e.inn);p.dot(e.out);p.dot(e.top);p.dot(e.bot);
-      p.label({x:(e.inn.x+e.out.x)/2,y:e.bot.y}, f2(e.aspect), {dy:16}); } } });
-
-  const esr = g.ipd/g.faceW;
-  add({ id:'esr', group:'eyes', name:'Eye separation ratio', value:esr, fmt:f2(esr),
-    sub:`IPD ≈ ${mm(g.ipd)} mm ÷ face ≈ ${mm(g.faceW)} mm`, ideal:[.44,.48], tol:.025, weight:1, idealText:'0.44 – 0.48',
-    explain:'Distance between the pupils divided by cheekbone (bizygomatic) width. Below the range the eyes read as close-set, above it as wide-set.',
-    draw(p){ p.line(g.pupR,g.pupL,{w:2}); p.dot(g.pupR,3.4); p.dot(g.pupL,3.4);
-      p.line(g.Q[234],g.Q[454],{w:2,alpha:.85}); p.dot(g.Q[234]); p.dot(g.Q[454]);
-      p.label({x:g.cx,y:g.pupilY}, `IPD ${mm(g.ipd)} mm`, {dy:-12}); p.label({x:g.cx,y:g.cheekY,z:g.Q[234].z}, `cheekbones ${mm(g.faceW)} mm`, {dy:14}); } });
-
-  const icr = g.icd/g.eyeW;
-  const fifths = [Math.abs(g.X(33)-fwL), Math.abs(g.X(133)-g.X(33)), g.icd, Math.abs(g.X(263)-g.X(362)), Math.abs(fwR-g.X(263))].map(v=>v/g.faceW);
-  add({ id:'icr', group:'eyes', name:'Intercanthal balance (fifths)', value:icr, fmt:f2(icr),
-    sub:fifths.map(v=>Math.round(v*100)).join(' : ')+' %', ideal:[.98,1.2], tol:.13, weight:.7, idealText:'0.98 – 1.20',
-    explain:'The gap between the inner eye corners divided by the width of one eye. The classical "rule of fifths" says the face is five eye-widths across, so the gap should equal one eye. The row of numbers is each fifth as a share of face width.',
-    draw(p){ const y1=g.yBrow-g.faceW*.12, y2=g.ySn+g.faceW*.04; const ids=[g.X(234)<g.X(454)?234:454,33,133,362,263,g.X(234)<g.X(454)?454:234]; const xs=ids.map(i=>g.X(i));
-      ids.forEach(i=>p.line({x:g.X(i),y:y1,z:g.Q[i].z},{x:g.X(i),y:y2,z:g.Q[i].z},{alpha:.9}));
-      fifths.forEach((v,i)=>p.label({x:(xs[i]+xs[i+1])/2,y:y1,z:(g.Q[ids[i]].z+g.Q[ids[i+1]].z)/2}, Math.round(v*100)+'%', {dy:-10})); } });
-
-  const browEye = g.browGap/g.eyeW;
-  add({ id:'browEye', group:'eyes', name:'Brow-to-eye distance', value:browEye, fmt:f2(browEye), info:true,
-    sub:`≈ ${mm(g.browGap)} mm · in eye-widths`, ideal:s([.25,.45],[.35,.6]), tol:.2, weight:0, idealText:s('lower reads masculine','higher reads feminine'),
-    explain:'Vertical gap between the lower edge of the brow and the upper lid, in eye-widths. Low-set brows give a heavier, more intense look; a taller gap looks softer and more open. Shown for reference, not scored.',
-    draw(p){ for (const [b,e] of [[g.browR,g.eyeR],[g.browL,g.eyeL]]){ const x=b.low.x; p.line({x,y:b.low.y},{x,y:e.top.y},{w:2}); p.tick({x,y:b.low.y}); p.tick({x,y:e.top.y});
-      p.label({x,y:b.low.y}, mm(b.gap)+' mm', {dy:-11}); } } });
-
-  add({ id:'browTilt', group:'eyes', name:'Brow tilt', value:g.browTilt, fmt:sdeg(g.browTilt), info:true,
-    sub:`L ${sdeg(g.browL.tilt)} · R ${sdeg(g.browR.tilt)}`, ideal:[4,14], tol:6, weight:0, idealText:'rising toward the arch',
-    explain:'Slope of the brow from its inner end up to the arch. A brow that rises outward echoes a positive canthal tilt; a flat or falling brow softens the eye area. Grooming can change this, so it is shown for reference, not scored.',
-    draw(p){ for (const b of [g.browR,g.browL]){ p.line(b.head,b.arch,{w:2}); p.dot(b.head); p.dot(b.arch); p.label(b.arch, sdeg(b.tilt), {dy:-11}); } } });
-
-  const midface = g.ipd/g.midfaceH;
-  add({ id:'midface', group:'mid', name:'Midface ratio', value:midface, fmt:f2(midface),
-    sub:`IPD ${mm(g.ipd)} mm ÷ height ${mm(g.midfaceH)} mm`, ideal:s([.97,1.07],[.98,1.08]), tol:.07, weight:1.2, idealText:s('0.97 – 1.07','0.98 – 1.08'),
-    explain:'Pupil-to-pupil distance divided by the drop from the pupil line to the top of the upper lip. Around 1.0 is a "compact" midface. Lower values mean a longer midface, one of the ratios looksmaxxing forums weigh most heavily.',
-    draw(p){ p.line(g.pupR,g.pupL,{w:2}); p.dot(g.pupR,3.4); p.dot(g.pupL,3.4);
-      p.line({x:g.cx,y:g.pupilY},{x:g.cx,y:g.yLipTop},{w:2}); p.tick({x:g.cx,y:g.yLipTop});
-      p.label({x:g.cx,y:(g.pupilY+g.yLipTop)/2}, f2(midface), {ax:'l',dx:8}); } });
-
-  const fwhr = g.faceW/g.fwhrH;
-  add({ id:'fwhr', group:'mid', name:'FWHR (width-to-height)', value:fwhr, fmt:f2(fwhr),
-    sub:`${mm(g.faceW)} mm ÷ ${mm(g.fwhrH)} mm`, ideal:s([1.8,2.1],[1.72,2.0]), tol:.15, weight:1.1, idealText:s('1.80 – 2.10','1.72 – 2.00'),
-    explain:'Cheekbone width divided by the height from the brow line to the top of the upper lip. A higher FWHR means a broader, more compact upper face, which studies link to perceived dominance.',
-    draw(p){ p.line(g.Q[234],g.Q[454],{w:2}); p.dot(g.Q[234]); p.dot(g.Q[454]);
-      const a={x:g.cx,y:g.yBrow,z:g.Q[9].z}, b={x:g.cx,y:g.yLipTop,z:g.Q[0].z}; p.line(a,b,{w:2}); p.tick(a,12); p.tick(b,12);
-      p.label({x:g.X(454),y:g.cheekY,z:g.Q[454].z}, `W ${mm(g.faceW)} mm`, {ax:'r',dy:-12}); p.label({x:g.cx,y:(g.yBrow+g.yLipTop)/2}, `H ${mm(g.fwhrH)} mm`, {ax:'l',dx:9}); } });
-
-  const noseIcd = g.noseW/g.icd;
-  add({ id:'noseIcd', group:'mid', name:'Nose width ÷ eye gap', value:noseIcd, fmt:f2(noseIcd),
-    sub:`nose ≈ ${mm(g.noseW)} mm · gap ≈ ${mm(g.icd)} mm`, ideal:[.92,1.12], tol:.13, weight:.8, idealText:'0.92 – 1.12',
-    explain:'Width of the nose at the nostrils compared with the gap between the inner eye corners. Classical canons put them equal, so lines dropped from the inner corners should graze the nostrils. Phone selfies inflate this number.',
-    draw(p){ const a=g.noseA, b=g.noseB; p.line(a,b,{w:2}); p.dot(a); p.dot(b);
-      p.line(g.Q[133],g.Q[362],{w:2,alpha:.8}); p.dot(g.Q[133]); p.dot(g.Q[362]);
-      p.line(g.Q[133],{x:g.X(133),y:g.noseY},{dash:true,alpha:.7}); p.line(g.Q[362],{x:g.X(362),y:g.noseY},{dash:true,alpha:.7});
-      p.label({x:g.cx,y:g.noseY}, f2(noseIcd), {dy:15}); } });
-
-  const nasal = g.noseW/g.noseH;
-  add({ id:'nasalIndex', group:'mid', name:'Nasal index (width ÷ length)', value:nasal, fmt:f2(nasal),
-    sub:`${mm(g.noseW)} mm ÷ ${mm(g.noseH)} mm`, ideal:[.58,.74], tol:.1, weight:.5, idealText:'0.58 – 0.74',
-    explain:'Nose width divided by nose length (bridge root between the eyes down to the base of the nose). It varies widely and healthily between ethnic backgrounds, so it carries little weight in the score.',
-    draw(p){ const a=g.noseA, b=g.noseB; p.line(a,b,{w:2}); p.dot(a); p.dot(b);
-      p.line(g.Q[168],g.Q[2],{w:2}); p.tick(g.Q[168]); p.tick(g.Q[2]);
-      p.label(g.Q[168], f2(nasal), {dy:-11}); } });
-
-  const mouthNose = g.mouthW/g.noseW;
-  add({ id:'mouthNose', group:'mid', name:'Mouth width ÷ nose width', value:mouthNose, fmt:f2(mouthNose),
-    sub:`mouth ≈ ${mm(g.mouthW)} mm · nose ≈ ${mm(g.noseW)} mm`, ideal:[1.4,1.68], tol:.16, weight:.8, idealText:'1.40 – 1.68',
-    explain:'Mouth width against nose width. The often-quoted target is about 1.5 to 1.62 (the golden ratio). A relaxed, closed mouth is needed for this one; smiling inflates it.',
-    draw(p){ const a=g.noseA, b=g.noseB; p.line(a,b,{w:2,alpha:.85}); p.dot(a); p.dot(b);
-      p.line(g.Q[61],g.Q[291],{w:2}); p.dot(g.Q[61]); p.dot(g.Q[291]); p.label({x:g.cx,y:g.mouthY}, f2(mouthNose), {dy:20}); } });
-
-  const jawRatio = g.jawW/g.faceW;
-  add({ id:'jawRatio', group:'low', name:'Jaw ÷ cheekbone width', value:jawRatio, fmt:f2(jawRatio),
-    sub:`jaw ≈ ${mm(g.jawW)} mm · cheeks ≈ ${mm(g.faceW)} mm`, ideal:s([.83,.93],[.76,.86]), tol:.045, weight:1.1, idealText:s('0.83 – 0.93','0.76 – 0.86'),
-    explain:'Width across the jaw angles (gonions) divided by cheekbone width. A wide jaw relative to the cheekbones squares off the lower face; a narrow one gives a tapered or heart-shaped outline.',
-    draw(p){ p.line(g.jaw.gR,g.jaw.gL,{w:2}); p.dot(g.jaw.gR,3.2); p.dot(g.jaw.gL,3.2);
-      p.line(g.Q[234],g.Q[454],{w:2,alpha:.85}); p.dot(g.Q[234]); p.dot(g.Q[454]);
-      p.label(mid(g.jaw.gR,g.jaw.gL), `jaw ${mm(g.jawW)} mm`, {dy:-11}); p.label({x:g.cx,y:g.cheekY,z:g.Q[234].z}, `cheekbones ${mm(g.faceW)} mm`, {dy:-11}); } });
-
-  add({ id:'jawAngle', group:'low', name:'Jaw frontal angle', value:g.jawAngle, fmt:f1(g.jawAngle)+'°',
-    sub:'angle between the two jaw borders', ideal:s([82,94],[86,100]), tol:8, weight:.8, idealText:s('82° – 94°','86° – 100°'),
-    explain:'The angle formed where the left and right lower-jaw borders would meet below the chin. A tighter angle means a steeper, more V-shaped jaw; a wider angle means a flatter, squarer or softer jawline.',
-    draw(p){ const a=g.jawApex; if(!a) return; p.line(g.jaw.gR,a,{w:2}); p.line(g.jaw.gL,a,{w:2}); p.dot(g.jaw.gR,3.2); p.dot(g.jaw.gL,3.2); p.dot(g.jaw.cR); p.dot(g.jaw.cL);
-      p.arc(a,g.jaw.gR,g.jaw.gL,g.faceW*.12); p.label(a, f1(g.jawAngle)+'°', {dy:16}); } });
-
-  const chinPh = g.chinH/g.philtrum;
-  add({ id:'chinPhiltrum', group:'low', name:'Chin ÷ philtrum', value:chinPh, fmt:f2(chinPh),
-    sub:`chin ≈ ${mm(g.chinH)} mm · philtrum ≈ ${mm(g.philtrum)} mm`, ideal:[1.9,2.5], tol:.35, weight:.8, idealText:'1.9 – 2.5',
-    explain:'Chin height (bottom of the lower lip to the tip of the chin) divided by philtrum length (base of the nose to the top of the upper lip). A short philtrum with a strong chin scores high; a long philtrum or short chin scores low.',
-    draw(p){ const x=g.cx; p.line({x,y:g.ySn},{x,y:g.yLipTop},{w:2.5}); p.tick({x,y:g.ySn}); p.tick({x,y:g.yLipTop});
-      p.line({x,y:g.yLipBot},{x,y:g.yMenton},{w:2.5}); p.tick({x,y:g.yLipBot}); p.tick({x,y:g.yMenton});
-      p.label({x,y:(g.ySn+g.yLipTop)/2}, `${mm(g.philtrum)} mm`, {ax:'l',dx:10}); p.label({x,y:(g.yLipBot+g.yMenton)/2}, `${mm(g.chinH)} mm`, {ax:'l',dx:10}); } });
-
-  const split = (g.yStom-g.ySn)/g.lowT;
-  add({ id:'lowerSplit', group:'low', name:'Lower-third split', value:split, fmt:`${Math.round(split*100)} : ${100-Math.round(split*100)}`,
-    sub:'nose-to-lips : lips-to-chin', ideal:[.30,.36], tol:.03, weight:.8, idealText:'33 : 67',
-    explain:'How the lower third divides at the line where the lips meet. The classical target is one third above (upper lip area) and two thirds below (lower lip and chin).',
-    draw(p){ const x1=g.cx-g.mouthW*.9, x2=g.cx+g.mouthW*.9; for (const [y,z] of [[g.ySn,g.Q[2].z],[g.yStom,g.Q[13].z],[g.yMenton,g.Q[152].z]]) p.line({x:x1,y,z},{x:x2,y,z},{w:1.8});
-      p.label({x:x2,y:(g.ySn+g.yStom)/2}, Math.round(split*100)+'%', {ax:'l',dx:6}); p.label({x:x2,y:(g.yStom+g.yMenton)/2}, (100-Math.round(split*100))+'%', {ax:'l',dx:6}); } });
-
-  const lipR = g.loLip/Math.max(g.upLip,1e-3);
-  add({ id:'lipRatio', group:'low', name:'Lip ratio (lower ÷ upper)', value:lipR, fmt:f2(lipR),
-    sub:`upper ≈ ${f1(g.upLip*g.mmPerPx)} mm · lower ≈ ${f1(g.loLip*g.mmPerPx)} mm`, ideal:[1.2,1.8], tol:.35, weight:.5, idealText:'1.2 – 1.8',
-    explain:'Height of the lower lip divided by the height of the upper lip. The usual target is a lower lip about 1.6 times the upper. Needs closed, relaxed lips.',
-    draw(p){ const x=g.X(0); p.line({x,y:g.Y(0)},{x,y:g.Y(13)},{w:3}); p.line({x,y:g.Y(14)},{x,y:g.Y(17)},{w:3}); for (const i of [0,13,17]) p.tick({x,y:g.Y(i)});
-      p.label({x:g.X(291),y:g.mouthY}, f2(lipR), {ax:'l',dx:10}); } });
-
-  const tb = g.lowT/g.midT; const tot = g.up+g.midT+g.lowT;
-  add({ id:'thirds', group:'prop', name:'Facial thirds (lower ÷ middle)', value:tb, fmt:f2(tb),
-    sub:`${Math.round(g.up/tot*100)} : ${Math.round(g.midT/tot*100)} : ${Math.round(g.lowT/tot*100)} % · hairline ${g.hairFound?'detected':'assumed'}`, ideal:s([.96,1.12],[.92,1.07]), tol:.09, weight:1, idealText:s('0.96 – 1.12','0.92 – 1.07'),
-    explain:'The face splits into three bands: hairline to brow, brow to nose base, nose base to chin. Balanced faces have near-equal bands. The hairline is found by looking for where forehead skin ends in the photo, which fails with fringes, shaved heads or harsh light, so the upper band is shown but only the lower-to-middle ratio is scored.',
-    draw(p){ const x1=fwL-pad, x2=fwR+pad, zt=g.Q[10].z;
-      p.line({x:x1,y:g.yHair,z:zt},{x:x2,y:g.yHair,z:zt},{w:1.8,dash:!g.hairFound});
-      for (const [y,z] of [[g.yBrow,g.Q[9].z],[g.ySn,g.Q[2].z],[g.yMenton,g.Q[152].z]]) p.line({x:x1,y,z},{x:x2,y,z},{w:1.8});
-      const lab=(y1,y2,t,v)=>p.label({x:x2,y:(y1+y2)/2,z:g.Q[2].z}, `${t} ${Math.round(v/tot*100)}%`, {ax:'r',dx:-4});
-      lab(g.yHair,g.yBrow,'upper',g.up); lab(g.yBrow,g.ySn,'middle',g.midT); lab(g.ySn,g.yMenton,'lower',g.lowT); } });
-
-  const fi = g.nasionMenton/g.faceW;
-  add({ id:'facialIndex', group:'prop', name:'Facial index (height ÷ width)', value:fi, fmt:f2(fi),
-    sub:`${mm(g.nasionMenton)} mm ÷ ${mm(g.faceW)} mm · ${fi<.84?'broad':fi>.93?'long':'medium'} face`, ideal:[.84,.95], tol:.05, weight:.5, idealText:'0.84 – 0.95',
-    explain:'The anthropometric facial index: height from the nose root to the chin, divided by cheekbone width. Below 0.84 is a broad face, above about 0.93 a long face.',
-    draw(p){ const x=g.cx; p.line({x,y:g.yNasion},{x,y:g.yMenton},{w:2}); p.tick({x,y:g.yNasion}); p.tick({x,y:g.yMenton});
-      p.line(g.Q[234],g.Q[454],{w:2}); p.dot(g.Q[234]); p.dot(g.Q[454]);
-      p.label({x,y:g.yMenton}, f2(fi), {dy:15}); } });
-
-  add({ id:'symmetry', group:'prop', name:'Symmetry (mean deviation)', value:g.asym, fmt:f1(g.asym)+'%',
-    sub:'average mirror error, % of face width', ideal:[0,1.3], tol:1.4, weight:1.3, idealText:'under 1.3%',
-    explain:'Each left/right landmark pair is mirrored across the facial midline; this is the average miss, as a percentage of face width. Every face is somewhat asymmetric, and a slightly turned head or uneven light adds to it.',
-    draw(p){ p.line({x:g.cx,y:g.yTop-pad},{x:g.cx,y:g.yMenton+pad},{dash:true,w:1.8});
-      for (const s2 of g.symPairs){ p.line(s2.a,s2.b,{alpha:.45,w:1}); p.dot(s2.a,2); p.dot(s2.b,2); p.dot(s2.m,2.6,'#fff'); }
-      for (const m of g.symMids) p.dot(m,2.6,'#fff');
-      p.label({x:g.cx,y:g.yTop-pad}, `deviation ${f1(g.asym)}%`, {dy:-10}); } });
-
-  for (const m of M){
-    m.tol *= 0.75;   // global strictness: how quickly a score falls off outside the ideal range
-    m.score = scoreRange(m.value, m.ideal[0], m.ideal[1], m.tol);
-    m.dir = m.value < m.ideal[0] ? 'low' : m.value > m.ideal[1] ? 'high' : 'in';
-    m.status = m.info ? 'i' : m.score>=90 ? 3 : m.score>=65 ? 2 : m.score>=35 ? 1 : 0;
-  }
-  return M;
-}
-
-function summarise(M, g){
-  const scored = M.filter(m => m.weight > 0);
-  const wsum = a => a.reduce((s,m)=>s+m.weight,0);
-  const H = scored.reduce((s,m)=>s+m.score*m.weight,0)/wsum(scored);
-  const rating = clamp(10*Math.pow(H/100,2),1,10);
-  const tier = rating>=9 ? 'Exceptional harmony' : rating>=8 ? 'Very high harmony' : rating>=6.5 ? 'Strong proportions' : rating>=5 ? 'Above-average harmony' : rating>=3.5 ? 'Average harmony' : 'Below-average harmony';
-  const groups = Object.keys(GROUPS).map(k => { const a = scored.filter(m=>m.group===k); return {k, score:a.reduce((s,m)=>s+m.score*m.weight,0)/wsum(a)}; });
-  const sorted = [...scored].sort((a,b)=>b.score-a.score);
-  const warns = [];
-  if (g.pose){
-    if (Math.abs(g.pose.yaw) > 8) warns.push(`<b>Head turned about ${Math.round(Math.abs(g.pose.yaw))}°.</b> Widths, symmetry and jaw numbers are skewed. Retake facing the lens.`);
-    if (Math.abs(g.pose.pitch) > 11) warns.push(`<b>Head tilted ${g.pose.pitch>0?'down':'up'} about ${Math.round(Math.abs(g.pose.pitch))}°.</b> This distorts the thirds, midface and canthal tilt. Keep the camera at eye level.`);
-  }
-  if (Math.abs(g.roll) > 10) warns.push(`<b>Head rolled ${Math.round(Math.abs(g.roll))}° sideways.</b> The measurements correct for it, but a level head is more reliable.`);
-  const b = g.bs, smile = ((b.mouthSmileLeft||0)+(b.mouthSmileRight||0))/2, blink = ((b.eyeBlinkLeft||0)+(b.eyeBlinkRight||0))/2;
-  if (smile > .35) warns.push('<b>Smiling detected.</b> A smile widens the mouth, lifts the cheeks and narrows the eyes. Use a neutral face for accurate ratios.');
-  if ((b.jawOpen||0) > .12 || g.lipGap > g.faceW*.025) warns.push('<b>Mouth looks open.</b> Lip, chin and lower-third numbers need closed, relaxed lips.');
-  if (blink > .45) warns.push('<b>Eyes partly closed or squinting.</b> Eye shape and brow distance will read off.');
-  if (g.faceW < 170) warns.push('<b>Face is small in this image.</b> Use a closer or higher-resolution photo for stable measurements.');
-  return { H, rating, tier, groups, best:sorted.slice(0,3), worst:sorted.slice(-3).reverse(), warns, shape:faceShape(g) };
-}
-
-/* ---------- tips ---------- */
-const T = {
-  tilt:{k:'Eyes', t:'Flat or downturned eye axis', b:'Canthal tilt is set by the eye socket and the outer eyelid tendon, so no exercise changes it. What you can change is the frame around it: reduce under-eye puffiness (7–9 hours of sleep, less salt and alcohol, a cold compress in the morning), keep brow tails tidy and lifted rather than drooping, and if you wear makeup, wing liner upward from the outer third. In photos, chin slightly down with eyes up to the lens reads as a more positive tilt. Canthoplasty is real surgery with real complication rates; only consider it through a board-certified oculoplastic surgeon.'},
-  round:{k:'Eyes', t:'Rounder, more open eyes', b:'Round eyes read as youthful and approachable, which is not a flaw. For a more intense look in photos, relax the forehead and lift the lower lids slightly (a "squinch") instead of opening wide, and let brows grow in fuller so they sit a touch lower over the eye.'},
-  narrow:{k:'Eyes', t:'Narrow eye opening', b:'Often this is squinting or puffiness rather than structure. Check that the light is not making you squint, treat allergies, sleep enough and cut back on salt. If heavy upper lids affect your field of vision, see an ophthalmologist.'},
-  close:{k:'Eyes', t:'Eyes read as close-set', b:'Keep the area between the brows clean and start each brow slightly further out. Hairstyles with some width at the temples and glasses with a thin or clear bridge spread the eye area visually.'},
-  wide:{k:'Eyes', t:'Eyes read as wide-set', b:'Let brows start closer to the nose, avoid extra hair volume at the temples, and choose glasses with a darker or thicker bridge to pull the eyes together visually.'},
-  longMid:{k:'Midface', t:'Longer midface', b:'Break up the vertical run between eyes and mouth. Stubble or a moustache shortens the visible gap under the nose, glasses with a low-set bridge and some frame depth cut the distance, and a fringe or less height on top stops the face reading even longer. Very low body fat also lengthens the look, so there is no need to chase extreme leanness. Shoot at eye level: a camera above you stretches the midface.'},
-  compact:{k:'Midface', t:'Very compact midface', b:'This is usually counted as a strength. If the face feels short overall, add vertical length with height on top and tight sides, and skip heavy fringes.'},
-  narrowFace:{k:'Face shape', t:'Narrow or tall face', b:'Add width and take away height: keep the sides of your hair fuller and the top lower, consider a fringe, and if you grow facial hair keep it fuller on the cheeks and short at the chin.'},
-  broadFace:{k:'Face shape', t:'Broad or short face', b:'Add height: volume on top with tighter sides, and facial hair kept short on the cheeks and slightly longer at the chin. If the width is soft tissue rather than bone, a leaner body composition narrows the cheeks.'},
-  nose:{k:'Nose', t:'Nose reads wide', b:'First rule out the camera. At arm\'s length a phone lens makes the nose look roughly 30% wider than it does from 1.5 m, so retake from further back and zoom in. After that: matte skin on the nose (shine widens it) and subtle contour if you use makeup. Rhinoplasty is the only structural change, and it belongs with a qualified facial plastic surgeon.'},
-  mouth:{k:'Mouth', t:'Mouth narrow relative to the nose', b:'A relaxed half-smile widens the mouth in photos. Keep lips hydrated and defined, and check the camera distance, because a close phone lens widens the nose and shrinks this ratio.'},
-  shortLow:{k:'Lower face', t:'Short lower third', b:'Facial hair grown slightly longer at the chin adds visual length, and less hair height on top keeps the face from looking top-heavy. A deep overbite also shortens the lower face and is treatable, so it is worth an orthodontic check.'},
-  longLow:{k:'Lower face', t:'Long lower third', b:'Keep facial hair short at the chin and fuller on the sides, and balance the top with a fringe or more hair volume. Rest with lips together and teeth lightly apart; a habitually open mouth lengthens the lower face.'},
-  philtrum:{k:'Lower face', t:'Long philtrum or short chin', b:'A moustache or stubble visually shortens the philtrum, and well-kept, defined lips draw the upper lip up. Facial hair on the chin adds length and projection. Structural options (chin implant, genioplasty, lip lift) are surgical and need a consultation.'},
-  chinDom:{k:'Lower face', t:'Chin-dominant lower face', b:'Keep facial hair short and squared at the chin rather than pointed, and add some fullness on the cheeks or sides of the hair to balance it.'},
-  lips:{k:'Lips', t:'Thin upper lip', b:'Hydrate, exfoliate gently, and use an SPF lip balm; dry lips look thinner. Filler is a reversible clinical option, but only from a licensed injector.'},
-  narrowJaw:{k:'Jaw', t:'Jaw narrow relative to cheekbones', b:'If you have fat to lose, a leaner face reveals the jaw angles. Fix forward-head posture (ears over shoulders, neck long) since it hides the jawline. Facial hair kept fuller at the jaw corners and squared off adds width. Heavy gum chewing has weak evidence and can cause jaw-joint pain, so don\'t overdo it.'},
-  wideJaw:{k:'Jaw', t:'Jaw as wide as the cheekbones', b:'Often this is fullness in the lower cheeks rather than bone. A leaner body composition helps, as do hairstyles with height and facial hair tapered on the sides.'},
-  softJaw:{k:'Jaw', t:'Soft or wide jaw contour', b:'Definition here follows body fat and posture more than anything else. A clean, sharp beard neckline one to two fingers above the Adam\'s apple fakes a tighter angle, and light from above deepens the shadow under the jaw in photos.'},
-  vJaw:{k:'Jaw', t:'Steep, tapered jaw', b:'Facial hair kept fuller along the sides and squared at the bottom adds visual width; avoid pointed goatees, which sharpen the taper.'},
-  sym:{k:'Symmetry', t:'Asymmetry above typical', b:'Retake first: a 5° head turn or light from one side adds more asymmetry than most faces have. If it holds up, part your hair toward the fuller side, keep brows evenly groomed, chew on both sides, and avoid always sleeping on one cheek. A marked jaw shift or bite deviation is worth showing a dentist or orthodontist.'},
-};
-const TIPMAP = {
-  canthalTilt:{low:'tilt'}, eyeAspect:{low:'round',high:'narrow'}, esr:{low:'close',high:'wide'}, icr:{low:'close',high:'wide'},
-  midface:{low:'longMid',high:'compact'}, fwhr:{low:'narrowFace',high:'broadFace'}, facialIndex:{low:'broadFace',high:'narrowFace'},
-  noseIcd:{high:'nose'}, mouthNose:{low:'mouth'}, thirds:{low:'shortLow',high:'longLow'},
-  chinPhiltrum:{low:'philtrum',high:'chinDom'}, lowerSplit:{low:'chinDom',high:'philtrum'}, lipRatio:{high:'lips'},
-  jawRatio:{low:'narrowJaw',high:'wideJaw'}, jawAngle:{low:'vJaw',high:'softJaw'}, symmetry:{high:'sym'},
-};
-const SHAPE_TIPS = {
-  Oval:'Oval is the most forgiving shape, so most cuts work. Avoid heavy fringes that hide the balance you already have.',
-  Round:'Go for height on top with tight sides, and angular lines (a side part, a squared beard) to add structure. Avoid cuts that add width at cheek level.',
-  Square:'A textured top with softer sides complements a strong jaw. Keep facial hair short enough that the jawline still shows.',
-  Oblong:'Avoid extra height on top. Add width at the sides, consider a fringe, and keep any beard fuller on the cheeks than at the chin.',
-  Heart:'Medium length with some volume near the jaw balances a wider forehead. Facial hair on the chin and jaw adds lower-face width.',
-  Diamond:'A fringe or side-swept width at the forehead and fullness at the chin balance prominent cheekbones, which are worth showing off.',
-};
-function buildTips(M, sum){
-  const seen = new Set(), spec = [];
-  for (const m of [...M].filter(m=>m.weight>0 && m.score<72).sort((a,b)=>a.score-b.score)){
-    const key = TIPMAP[m.id]?.[m.dir]; if (!key || seen.has(key)) continue; seen.add(key);
-    spec.push({ ...T[key], from:m.name });
-  }
-  const gen = [
-    {k:'Hair & brows', t:`Cut for ${/^[aeiou]/i.test(sum.shape)?'an':'a'} ${sum.shape.toLowerCase()} face`, b:SHAPE_TIPS[sum.shape] + ' Keep brows tidy but full: clean up strays between and under them, and leave the top line alone.'},
-    {k:'Skin', t:'Skin is the biggest lever that isn\'t bone', b:'Daily SPF 30+, a gentle cleanser, a moisturiser, and a retinoid at night (start two or three nights a week). Even tone and texture change how a face reads more than any ratio here. Persistent acne or scarring is a job for a dermatologist.'},
-    {k:'Body composition', t:'Facial definition tracks body fat', b:'Jawline, cheek hollows and neck definition respond to overall leanness, not face exercises. Use a slow, sustainable deficit with strength training. Crash diets hollow the face and rebound.'},
-    {k:'Daily habits', t:'Sleep, water, salt, posture', b:'Puffiness around the eyes and jaw swings day to day with sleep, alcohol and sodium. Stand with ears over shoulders: forward-head posture shortens the neck and blurs the jawline.'},
-    {k:'Teeth', t:'Smile maintenance', b:'Clean, even, reasonably white teeth lift the whole lower face. Regular hygiene, whitening if you want it, and aligners or braces for crowding all pay off.'},
-    {k:'Photos', t:'Half of online looks is optics', b:'Shoot from 1.5 m or more and zoom in, lens at eye level, soft light from the front or a window. Close phone selfies enlarge the nose and shrink the ears and jaw, which changes several numbers on this page.'},
-    {k:'Avoid', t:'Skip the dangerous stuff', b:'"Bone smashing", DIY fillers, unprescribed hormones or peptides, and extreme fasting cause real injuries with no reliable benefit. "Mewing" will not reshape adult bone, though nasal breathing and relaxed tongue posture are harmless habits.'},
-  ];
-  return { spec, gen };
-}
-
-/* ---------- overlay ---------- */
-function makePen(ctx, k, toImg, color, labels=true){
-  const font = `600 ${11.5*k}px ui-monospace,"Cascadia Mono",Consolas,Menlo,monospace`;
-  return {
-    line(a,b,{dash=false,w=1.5,alpha=1}={}){ const A=toImg(a),B=toImg(b); ctx.save(); ctx.globalAlpha=alpha; ctx.strokeStyle=color; ctx.lineWidth=w*k; ctx.lineCap='round';
-      ctx.setLineDash(dash?[5*k,5*k]:[]); ctx.beginPath(); ctx.moveTo(A.x,A.y); ctx.lineTo(B.x,B.y); ctx.stroke(); ctx.restore(); },
-    dot(a,r=2.8,fill){ const A=toImg(a); ctx.save(); ctx.fillStyle=fill||color; ctx.strokeStyle='rgba(6,8,10,.9)'; ctx.lineWidth=1.2*k; ctx.beginPath(); ctx.arc(A.x,A.y,r*k,0,7); ctx.fill(); ctx.stroke(); ctx.restore(); },
-    tick(a,len=7){ this.line({x:a.x-len*k,y:a.y,z:a.z},{x:a.x+len*k,y:a.y,z:a.z},{w:2}); },
-    arc(apex,a,b,r){ const O=toImg(apex),A=toImg(a),B=toImg(b); let t1=Math.atan2(A.y-O.y,A.x-O.x), t2=Math.atan2(B.y-O.y,B.x-O.x); if (t1>t2) [t1,t2]=[t2,t1];
-      ctx.save(); ctx.strokeStyle=color; ctx.lineWidth=1.5*k; ctx.beginPath(); ctx.arc(O.x,O.y,r,t1,t2, (t2-t1)>Math.PI); ctx.stroke(); ctx.restore(); },
-    label(a,text,{ax='c',dx=0,dy=0}={}){ if (!labels) return; const A=toImg(a); ctx.save(); ctx.font=font; const w=ctx.measureText(text).width, h=17*k, px=6*k;
-      let x=A.x+dx*k, y=A.y+dy*k; if (ax==='c') x-=w/2+px; else if (ax==='r') x-=w+px*2;
-      x=clamp(x,2*k,ctx.canvas.width-w-px*2-2*k); y=clamp(y-h/2,2*k,ctx.canvas.height-h-2*k);
-      ctx.fillStyle='rgba(8,10,13,.86)'; ctx.strokeStyle=color; ctx.lineWidth=1*k; ctx.beginPath(); ctx.roundRect(x,y,w+px*2,h,4*k); ctx.fill(); ctx.globalAlpha=.55; ctx.stroke(); ctx.globalAlpha=1;
-      ctx.fillStyle=color; ctx.textBaseline='middle'; ctx.fillText(text,x+px,y+h/2+.5*k); ctx.restore(); },
-  };
-}
-function drawMesh(ctx, k, g, alpha){
-  ctx.save(); ctx.globalAlpha=alpha; ctx.strokeStyle='#c9ff4a'; ctx.lineWidth=.6*k; ctx.beginPath();
-  if (TESS) for (const c of TESS){ const a=g.P[c.start], b=g.P[c.end]; ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); }
-  ctx.stroke(); ctx.globalAlpha=Math.min(1,alpha*2.2); ctx.fillStyle='#c9ff4a';
-  for (const p of g.P){ ctx.beginPath(); ctx.arc(p.x,p.y,.9*k,0,7); ctx.fill(); }
+function drawPoints(ctx, P, alpha, r, color='#c9ff4a', upto=P.length){
+  ctx.save(); ctx.fillStyle = color; ctx.globalAlpha = alpha;
+  for (let i=0;i<upto;i++){ const p = P[i]; ctx.beginPath(); ctx.arc(p[0],p[1],r,0,7); ctx.fill(); }
   ctx.restore();
 }
-function drawOverlay(){
-  const cv = $('#overlay'), ctx = cv.getContext('2d');
-  ctx.clearRect(0,0,cv.width,cv.height);
-  const g = state.g; if (!g) return;
-  const k = cv.width / (cv.getBoundingClientRect().width || cv.width);
-  const focus = state.hover || state.focus, layer = state.layer;
-  if (!focus && layer === 'off') return;
-  ctx.fillStyle = 'rgba(6,8,10,.3)'; ctx.fillRect(0,0,cv.width,cv.height);
-  if (!focus && layer === 'mesh') { drawMesh(ctx,k,g,.5); return; }
-  const list = focus ? state.metrics.filter(m=>m.id===focus)
-    : layer === 'overview' ? state.metrics.filter(m=>OVERVIEW.includes(m.id))
-    : state.metrics.filter(m=>m.group===layer);
-  if (!focus && layer === 'overview') drawMesh(ctx,k,g,.13);
-  // A whole group shows lines only; labels appear in the overview and when one measurement is selected.
-  for (const m of list) m.draw(makePen(ctx,k,g.toImg,GROUPS[m.group].color, !!focus || layer==='overview'));
+function line(ctx, a, b, color, lw, prog=1, dash){
+  ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.lineCap = 'round'; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(a[0]+(b[0]-a[0])*prog, a[1]+(b[1]-a[1])*prog); ctx.stroke(); ctx.restore();
 }
+const ease = t => t<0?0:t>1?1:1-Math.pow(1-t,3);
 
-/* ---------- rendering ---------- */
-function rangeBar(m){
-  const lo = m.ideal[0]-3.2*m.tol, hi = m.ideal[1]+3.2*m.tol, span = hi-lo;
-  const z1 = clamp((m.ideal[0]-lo)/span*100,0,100), z2 = clamp((m.ideal[1]-lo)/span*100,0,100), mk = clamp((m.value-lo)/span*100,1,99);
-  return `<div class="bar"><i class="zone" style="left:${z1}%;width:${z2-z1}%"></i><i class="mark" style="left:${mk}%"></i></div>`;
-}
-const STATUS = {3:'Ideal',2:'Near ideal',1:'Off ideal',0:'Far from ideal',i:'Reference'};
-function metricCard(m){
-  return `<article class="metric${state.focus===m.id?' pin':''}" data-id="${m.id}" style="--c:${GROUPS[m.group].color}" tabindex="0" role="button" aria-pressed="${state.focus===m.id}">
-    <header><h4>${esc(m.name)}</h4><span class="val">${esc(m.fmt)}</span></header>
-    <div class="sub">${esc(m.sub)}</div>${rangeBar(m)}
-    <div class="row"><span class="pill s${m.status}">${STATUS[m.status]}</span><span>ideal ${esc(m.idealText)}${m.info?'':` · <b class="num" style="color:var(--text)">${Math.round(m.score)}</b>/100`}</span></div>
-    <p class="exp">${esc(m.explain)}</p></article>`;
-}
-function rawRows(g){
-  const rows = [
-    ['Interpupillary distance',g.ipd],['Cheekbone (bizygomatic) width',g.faceW],['Jaw (bigonial) width',g.jawW],['Forehead width at temples',g.foreW],
-    ['Face height, forehead top to chin',g.faceH],['Nose root to chin',g.nasionMenton],['Upper third (estimate)',g.up],['Middle third',g.midT],['Lower third',g.lowT],
-    ['Left eye width',g.eyeL.w],['Right eye width',g.eyeR.w],['Left eye height',g.eyeL.h],['Right eye height',g.eyeR.h],['Inner eye corner gap',g.icd],
-    ['Nose width',g.noseW],['Nose length',g.noseH],['Mouth width',g.mouthW],['Philtrum length',g.philtrum],['Upper lip height',g.upLip],['Lower lip height',g.loLip],['Chin height',g.chinH],
-    ['Brow-to-lid gap',g.browGap],['Iris diameter (scale reference)',g.irisPx],
-  ];
-  return rows.map(([n,v])=>`<tr><td>${n}</td><td>${Math.round(v)}</td><td>${(v*g.mmPerPx).toFixed(1)}</td><td>${(v/g.faceW*100).toFixed(1)}%</td></tr>`).join('');
-}
-function render(){
-  const g = state.g; if (!g) return;
-  const M = state.metrics = buildMetrics(g, state.sex);
-  const sum = state.sum = summarise(M, g);
-  const tips = buildTips(M, sum);
-  const C = 2*Math.PI*52;
-  const tiltWord = g.tilt>=3?'Positive':g.tilt>=0?'Neutral':'Negative';
-  const eyeWord = g.eyeAspect>=3.3?'Elongated / hooded':g.eyeAspect<2.7?'Round':'Almond';
-  const mf = M.find(m=>m.id==='midface');
-  const mfWord = mf.value<.93?'Long':mf.value>1.07?'Very compact':mf.value>=1?'Compact':'Balanced';
-  const li = m => `<li><span>${esc(m.name)}</span><b>${Math.round(m.score)}</b></li>`;
-  let h = `<div class="card"><div class="summary">
-      <div class="ring"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" cx="60" cy="60" r="52" stroke-dasharray="${C}" stroke-dashoffset="${C}" id="ringFg"/></svg>
-        <div class="in"><span class="big">${sum.rating.toFixed(1)}</span><span class="of">out of 10</span></div></div>
-      <div><div class="tier">${sum.tier}</div>
-        <div class="harm">Harmony score <b>${Math.round(sum.H)}</b>/100 across ${M.filter(m=>m.weight>0).length} scored ratios</div>
-        <div class="tags"><span class="tag">Face shape <b>${sum.shape}</b></span><span class="tag">Canthal tilt <b>${tiltWord}</b></span><span class="tag">Eyes <b>${eyeWord}</b></span><span class="tag">Midface <b>${mfWord}</b></span></div></div>
-    </div>
-    <div class="gbars">${sum.groups.map(x=>`<div class="gbar" style="--c:${GROUPS[x.k].color}"><span>${GROUPS[x.k].name}</span><div class="tr"><i style="width:${x.score}%"></i></div><b>${Math.round(x.score)}</b></div>`).join('')}</div></div>`;
-  if (sum.warns.length) h += `<div class="warns">${sum.warns.map(w=>`<div class="warn">${w}</div>`).join('')}</div>`;
-  h += `<div class="card two"><div class="list"><h3>Strongest ratios</h3><ul>${sum.best.map(li).join('')}</ul></div><div class="list"><h3>Furthest from ideal</h3><ul>${sum.worst.map(li).join('')}</ul></div></div>`;
-  for (const k of Object.keys(GROUPS)){
-    const gs = sum.groups.find(x=>x.k===k);
-    h += `<div class="sec-h" style="--c:${GROUPS[k].color}"><i></i>${GROUPS[k].name}<b>${Math.round(gs.score)}</b></div><div class="metrics">${M.filter(m=>m.group===k).map(metricCard).join('')}</div>`;
+/* ---- hero scan animation ---- */
+const scanEl = document.getElementById('scan'), scanCv = document.getElementById('scanCanvas'), sctx = scanCv.getContext('2d');
+let scanStart = null, dims = null;
+function scanFrame(now){
+  if (!dims) dims = fitCanvas(scanCv);
+  if (scanStart === null) scanStart = now;
+  const t = REDUCE ? 99 : (now - scanStart)/1000;
+  const { w, h, d } = dims, fw = Math.min(w*0.62, h*0.56);
+  const P = PTS.map(placer(w/2, h*0.53, fw));
+  sctx.clearRect(0,0,w,h);
+  // faint grid
+  sctx.save(); sctx.strokeStyle = 'rgba(255,255,255,.04)'; sctx.lineWidth = d;
+  for (let x = 0; x < w; x += 40*d){ sctx.beginPath(); sctx.moveTo(x,0); sctx.lineTo(x,h); sctx.stroke(); }
+  for (let y = 0; y < h; y += 40*d){ sctx.beginPath(); sctx.moveTo(0,y); sctx.lineTo(w,y); sctx.stroke(); }
+  sctx.restore();
+  // points appear behind a sweeping scan line
+  const sweep = ease(t/1.8), sy = -h*0.1 + sweep*h*1.2;
+  const shown = P.filter(p => p[1] < sy);
+  drawMesh(sctx, P.map(p => p[1] < sy ? p : null), .22*ease((t-0.4)/1.2), '#c9ff4a', d*.7);
+  drawPoints(sctx, shown, .85, 1.3*d);
+  if (t < 2.2) { const g = sctx.createLinearGradient(0, sy-h*.2, 0, sy); g.addColorStop(0,'rgba(201,255,74,0)'); g.addColorStop(1,'rgba(201,255,74,.28)'); sctx.fillStyle = g; sctx.fillRect(0, sy-h*.2, w, h*.2); line(sctx, [0,sy], [w,sy], 'rgba(201,255,74,.9)', 1.5*d); }
+  // measurements
+  const k = ease((t-2.0)/0.9), k2 = ease((t-2.6)/0.9), k3 = ease((t-3.2)/0.9);
+  const at = i => P[i];
+  if (k > 0) { // canthal tilt
+    for (const [inn, out] of [[133,33],[362,263]]) { const a = at(inn), b = at(out), ex = [b[0]+(b[0]-a[0])*.5, b[1]+(b[1]-a[1])*.5];
+      line(sctx, [a[0], a[1]], [ex[0], a[1]], 'rgba(95,227,255,.5)', d, k, [4*d,4*d]); line(sctx, a, ex, '#5fe3ff', 2*d, k); }
   }
-  h += `<div class="sec-h" style="--c:var(--acc)"><i></i>Tips for you</div><div class="tips">`;
-  if (!tips.spec.length) h += `<div class="tip"><span class="k">Proportions</span><h4>No ratio is far off</h4><p>Nothing scored low enough to need a targeted fix. The general levers below are where any remaining gains are.</p></div>`;
-  h += tips.spec.map(t=>`<div class="tip"><span class="k">${esc(t.k)} · from ${esc(t.from)}</span><h4>${esc(t.t)}</h4><p>${esc(t.b)}</p></div>`).join('');
-  h += tips.gen.map(t=>`<div class="tip gen"><span class="k">${esc(t.k)}</span><h4>${esc(t.t)}</h4><p>${esc(t.b)}</p></div>`).join('') + `</div>`;
-  h += `<div class="sec-h"><i></i>All raw measurements</div><div class="card tablewrap"><table><thead><tr><th>Distance</th><th>px</th><th>≈ mm</th><th>% face width</th></tr></thead><tbody>${rawRows(g)}</tbody></table>
-    <p class="exp" style="font-size:12.5px;color:var(--mut);margin-top:12px">Millimetres are estimated by assuming an iris diameter of ${IRIS_MM} mm, which is nearly constant in adults. Expect about ±10%. Head pose: yaw ${g.pose?sdeg(g.pose.yaw):'n/a'}, pitch ${g.pose?sdeg(g.pose.pitch):'n/a'}, roll ${sdeg(g.roll)}.</p></div>`;
-  h += `<p class="foot"><b>How the rating works.</b> Each ratio scores 100 inside its ideal range and falls off smoothly outside it. The harmony score is the weighted average, and the rating out of 10 is a curve over that. Ideal ranges come from classical facial canons, facial-aesthetics literature and looksmaxxing community conventions; they are averages of preferences, not laws, and differ across ethnic backgrounds. This measures the geometry of one photo. It cannot see skin, hair, expression, style or how you come across in person, which together matter more than any single ratio here.</p>`;
-  $('#results').innerHTML = h;
-  requestAnimationFrame(()=>{ const r=$('#ringFg'); if (r) r.style.strokeDashoffset = C*(1-sum.rating/10); });
-  drawOverlay();
-}
-function renderChips(){
-  const items = [['overview','Overview','#c9ff4a'], ...Object.entries(GROUPS).map(([k,v])=>[k,v.name,v.color]), ['mesh','Mesh','#c9ff4a'], ['off','Off','#5f6878']];
-  $('#layerChips').innerHTML = items.map(([k,n,c])=>`<button class="chip${state.layer===k&&!state.focus?' on':''}" data-layer="${k}" style="--c:${c}"><i></i>${n}</button>`).join('');
-}
-
-/* ---------- input ---------- */
-function showErr(msg){ const e=$('#err'); e.textContent=msg; e.hidden=!msg; delete e.dataset.kind; }
-function showStage(which){ $('#drop').hidden = which!=='drop'; $('#camWrap').hidden = which!=='cam'; $('#stageWrap').hidden = which!=='stage'; }
-async function analyseSource(src, sw, sh){
-  showErr('');
-  const photo = $('#photo'), ov = $('#overlay'), pctx = photo.getContext('2d', {willReadFrequently:true});
-  // Draw a region of the source into the stage canvases, long side between 1000 and 1500 px.
-  const paint = (sx,sy,cw,ch) => {
-    const long = Math.max(cw,ch), s = clamp(long,1000,1500)/long;
-    photo.width = ov.width = Math.round(cw*s); photo.height = ov.height = Math.round(ch*s);
-    pctx.imageSmoothingQuality = 'high';
-    pctx.drawImage(src, sx,sy,cw,ch, 0,0,photo.width,photo.height);
-    $('#stage').style.setProperty('--ar', photo.width/photo.height);
-  };
-  paint(0,0,sw,sh);
-  state.g = null; state.focus = state.hover = null; drawOverlay();
-  showStage('stage');
-  const stage = $('#stage'); stage.classList.remove('scanning'); void stage.offsetWidth; stage.classList.add('scanning');
-  const NOFACE = 'No face found in that image. Try a clearer, front-facing photo where the whole face is visible.';
-  try {
-    await loadModel();
-    let res = landmarker.detect(photo);
-    if (!res.faceLandmarks || !res.faceLandmarks.length) throw new Error(NOFACE);
-    // Crop to the face (with room for hair and neck) so the overlay is readable, then detect again on the crop.
-    const lm = res.faceLandmarks[0];
-    const xs = lm.map(p=>p.x*sw), ys = lm.map(p=>p.y*sh);
-    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), fw = x1-x0, fh = y1-y0;
-    const cl = Math.max(0, Math.floor(x0-fw*.5)), cr = Math.min(sw, Math.ceil(x1+fw*.5));
-    const ct = Math.max(0, Math.floor(y0-fh*.7)), cb = Math.min(sh, Math.ceil(y1+fh*.35));
-    if ((cr-cl)*(cb-ct) < sw*sh*.8) {
-      paint(cl,ct,cr-cl,cb-ct);
-      res = landmarker.detect(photo);
-      if (!res.faceLandmarks || !res.faceLandmarks.length) { paint(0,0,sw,sh); res = landmarker.detect(photo); }
-      if (!res.faceLandmarks || !res.faceLandmarks.length) throw new Error(NOFACE);
-    }
-    const W = photo.width, H = photo.height;
-    const P = res.faceLandmarks[0].map(p=>({x:p.x*W,y:p.y*H,z:p.z*W}));
-    state.g = buildGeometry(P, res, pctx);
-    state.layer = 'overview';
-    renderChips(); render();
-  } catch (e) {
-    showStage('drop'); showErr(e.message || String(e));
+  if (k2 > 0) { // thirds + midface
+    const x1 = w/2 - fw*.62, x2 = w/2 + fw*.62;
+    for (const i of [10, 9, 2, 152]) line(sctx, [x1, at(i)[1]], [x2, at(i)[1]], 'rgba(183,160,255,.75)', 1.4*d, k2);
+    const pc = [(at(468)[0]+at(473)[0])/2, (at(468)[1]+at(473)[1])/2];
+    line(sctx, at(468), at(473), '#ffc24d', 2*d, k2); line(sctx, pc, [pc[0], at(0)[1]], '#ffc24d', 2*d, k2);
   }
+  if (k3 > 0) { // jaw angle
+    const a1 = at(172), b1 = at(176), a2 = at(397), b2 = at(400);
+    const den = (a1[0]-b1[0])*(a2[1]-b2[1]) - (a1[1]-b1[1])*(a2[0]-b2[0]);
+    const A = a1[0]*b1[1]-a1[1]*b1[0], B = a2[0]*b2[1]-a2[1]*b2[0];
+    const apex = [(A*(a2[0]-b2[0]) - (a1[0]-b1[0])*B)/den, (A*(a2[1]-b2[1]) - (a1[1]-b1[1])*B)/den];
+    line(sctx, a1, apex, '#ff7fb5', 2*d, k3); line(sctx, a2, apex, '#ff7fb5', 2*d, k3);
+  }
+  scanEl.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', t > 2.3 + (+c.dataset.at-1)*0.6));
+  document.getElementById('scanRating').classList.toggle('on', t > 4.2);
+  if (t < 5 || !TESS) requestAnimationFrame(scanFrame);
 }
-async function loadBlob(blob){
-  if (!blob || !/^image\//.test(blob.type||'image/')) { showErr('That file is not an image.'); return; }
-  // createImageBitmap decodes off the render path (so it also works in a background tab) and applies EXIF rotation.
-  let bmp = null;
-  try { bmp = await createImageBitmap(blob); } catch {}
-  if (bmp) { try { await analyseSource(bmp, bmp.width, bmp.height); } finally { bmp.close?.(); } return; }
-  const url = URL.createObjectURL(blob);
-  try {
-    const img = new Image();
-    await new Promise((ok, bad) => { img.onload = ok; img.onerror = bad; img.src = url; });
-    await analyseSource(img, img.naturalWidth, img.naturalHeight);
-  } catch (e) { showErr('Could not read that image.'); }
-  finally { URL.revokeObjectURL(url); }
+tessReady.then(() => { requestAnimationFrame(scanFrame); });
+requestAnimationFrame(scanFrame);
+addEventListener('resize', () => { dims = null; if (!REDUCE) scanStart = performance.now() - 5000; requestAnimationFrame(scanFrame); drawFallbacks(); });
+
+/* ---- image slots: show the generated photo when present, otherwise a mesh illustration ---- */
+function drawFallbacks(){
+  document.querySelectorAll('canvas[data-mesh]').forEach(cv => {
+    const { w, h, d } = fitCanvas(cv), ctx = cv.getContext('2d');
+    const g = ctx.createRadialGradient(w*.5, h*.4, 0, w*.5, h*.4, Math.max(w,h)*.75); g.addColorStop(0,'#1b2028'); g.addColorStop(1,'#0b0d10');
+    ctx.fillStyle = g; ctx.fillRect(0,0,w,h);
+    const eye = cv.dataset.mesh === 'eye';
+    const fw = eye ? w*2.6 : Math.min(w*.72, h*.6);
+    const P = PTS.map(placer(eye ? w*.5 + fw*.23 : w/2, eye ? h*.5 + fw*.21 : h*.5, fw));
+    drawMesh(ctx, P, eye ? .32 : .2, '#c9ff4a', d*(eye ? 1.1 : .7));
+    drawPoints(ctx, P, .75, (eye ? 2.4 : 1.3)*d);
+    if (eye) { const a = P[133], b = P[33]; line(ctx, [a[0]+(a[0]-b[0])*.2, a[1]], [b[0]-(a[0]-b[0])*.4, a[1]], 'rgba(95,227,255,.55)', 1.5*d, 1, [6*d,6*d]); line(ctx, a, [b[0]-(a[0]-b[0])*.4, b[1]-(a[1]-b[1])*.4], '#5fe3ff', 3*d); }
+  });
 }
-function stopCam(){ if (stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; } $('#video').srcObject=null; }
+tessReady.then(drawFallbacks); drawFallbacks();
+document.querySelectorAll('.media[data-src]').forEach(fig => {
+  const img = new Image();
+  img.onload = () => { fig.querySelector('.photo').style.backgroundImage = `url("${fig.dataset.src}")`; fig.classList.add('loaded'); };
+  img.src = fig.dataset.src;
+});
 
-$('#pickBtn').onclick = () => $('#file').click();
-$('#file').onchange = e => { const f=e.target.files[0]; e.target.value=''; if (f) loadBlob(f); };
-const drop = $('#drop');
-['dragenter','dragover'].forEach(ev=>document.addEventListener(ev,e=>{ e.preventDefault(); drop.classList.add('over'); }));
-['dragleave','drop'].forEach(ev=>document.addEventListener(ev,e=>{ e.preventDefault(); drop.classList.remove('over'); }));
-document.addEventListener('drop', e => { const f=[...(e.dataTransfer?.files||[])].find(x=>x.type.startsWith('image/')); if (f){ stopCam(); loadBlob(f); } });
-document.addEventListener('paste', e => { const it=[...(e.clipboardData?.items||[])].find(x=>x.type.startsWith('image/')); if (it){ stopCam(); loadBlob(it.getAsFile()); } });
-$('#camBtn').onclick = async () => {
-  showErr('');
-  try {
-    stream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:'user', width:{ideal:1280}, height:{ideal:960} }, audio:false });
-    $('#video').srcObject = stream; showStage('cam');
-  } catch (e) { showErr('Camera unavailable or permission denied. You can upload a photo instead.'); }
-};
-$('#camCancel').onclick = () => { stopCam(); showStage('drop'); };
-$('#snapBtn').onclick = async () => {
-  const v = $('#video'); if (!v.videoWidth) return;
-  const c = document.createElement('canvas'); c.width=v.videoWidth; c.height=v.videoHeight; c.getContext('2d').drawImage(v,0,0);
-  stopCam(); await analyseSource(c, c.width, c.height);
-};
-$('#newBtn').onclick = () => { state.g=null; showStage('drop'); };
-$('#copyBtn').onclick = async () => {
-  if (!state.metrics) return;
-  const s = state.sum;
-  const txt = [`FaceMetric: ${s.rating.toFixed(1)}/10 (${s.tier}), harmony ${Math.round(s.H)}/100, face shape ${s.shape}`,
-    ...state.metrics.map(m=>`${m.name}: ${m.fmt} (ideal ${m.idealText}${m.info?'':`, score ${Math.round(m.score)}`})`)].join('\n');
-  try { await navigator.clipboard.writeText(txt); $('#copyBtn').textContent='Copied'; } catch { $('#copyBtn').textContent='Copy failed'; }
-  setTimeout(()=>$('#copyBtn').textContent='Copy stats',1400);
-};
-$('#sexSeg').onclick = e => { const b=e.target.closest('button'); if (!b) return; state.sex=b.dataset.sex;
-  document.querySelectorAll('#sexSeg button').forEach(x=>x.classList.toggle('on',x===b)); render(); };
-$('#layerChips').onclick = e => { const b=e.target.closest('.chip'); if (!b) return; state.layer=b.dataset.layer; state.focus=null;
-  document.querySelectorAll('.metric.pin').forEach(x=>x.classList.remove('pin')); renderChips(); drawOverlay(); };
-const res = $('#results');
-function pin(card){ const id=card.dataset.id; state.focus = state.focus===id ? null : id;
-  document.querySelectorAll('.metric').forEach(x=>{ const on=x.dataset.id===state.focus; x.classList.toggle('pin',on); x.setAttribute('aria-pressed',on); });
-  renderChips(); drawOverlay(); }
-res.addEventListener('click', e => { const c=e.target.closest('.metric'); if (c) pin(c); });
-res.addEventListener('keydown', e => { const c=e.target.closest('.metric'); if (c && (e.key==='Enter'||e.key===' ')){ e.preventDefault(); pin(c); } });
-res.addEventListener('mouseover', e => { const c=e.target.closest('.metric'); const id=c?c.dataset.id:null; if (id!==state.hover){ state.hover=id; drawOverlay(); } });
-res.addEventListener('mouseleave', () => { if (state.hover){ state.hover=null; drawOverlay(); } });
-window.addEventListener('resize', drawOverlay);
-$('#stage').addEventListener('animationend', () => $('#stage').classList.remove('scanning'));
-
-window.faceMetric = { loadBlob, state };
-loadModel().catch(()=>{});
+/* ---- nav border, reveal on scroll, report demo ---- */
+const nav = document.getElementById('nav');
+addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 8), { passive:true });
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  e.target.classList.add('in'); io.unobserve(e.target);
+  if (e.target.id === 'reportDemo') {
+    document.getElementById('demoRing').style.strokeDashoffset = 326.7*(1-.81);
+    e.target.querySelectorAll('.gbar i').forEach(i => i.style.width = i.dataset.w + '%');
+  }
+}), { threshold:.15 });
+document.querySelectorAll('.rv').forEach(el => io.observe(el));
 </script>
 </body>
 </html>
